@@ -13,3 +13,10 @@
 **Learned:** Reserving worst-case token cost (~$0.005) atomically *before* calling Gemini and reconciling downward afterward prevents concurrent requests from racing past the $5/day cap—and not refunding on timeouts avoids hidden retry spend. Also discovered that legacy names like "GPT-4o" need explicit mapping in the prompt plus a strict `MODEL_CATALOG` membership check so unknown model IDs never crash the deterministic engine.
 **Stuck on:** Ensuring `src/lib/rate-limit.ts` works seamlessly during local testing without Supabase keys while still failing closed in production; resolved by gating the in-memory fallback strictly to non-production environments and returning `503` with manual-form fallback if Supabase is missing or errors in production.
 **Tomorrow:** Wire `IntakeBox` and `WorkloadEditor` into `src/app/page.tsx`, build the full Results dashboard (headline savings cards, per-line breakdown, top-3 model comparison table, lever contribution chart, and conditional >$1,000 / <$50 CTAs), and complete Customer Conversations 1 & 2.
+
+## Day 3 — 2026-12-18
+**Hours worked:** 3
+**Shipped today:** Built `LeverChart.tsx`, `ModelComparison.tsx`, `ResultsDashboard.tsx`, `BurnCheckClient.tsx`, and wired `src/app/page.tsx` with SEO metadata and semantic landmarks. Verified lint (0 errors), typecheck, and all 13 Vitest tests pass.
+**Learned:** Reading `localStorage` via `useSyncExternalStore` avoids cascading renders and keeps SSR/client hydration clean without needing a `hasHydrated` flag.
+**Stuck on:** ESLint's `react-hooks/set-state-in-effect` rule flagged calling `setLines` inside `useEffect` in `BurnCheckClient.tsx`; replaced both `useEffect` hooks with a module-level `useSyncExternalStore` wrapper around `localStorage` and cleared the error.
+**Tomorrow:** Add Supabase `reports` persistence (`POST /api/reports`), `LeadCaptureForm.tsx`, Resend transactional email, public `/report/[id]` page (stripping email/company), and dynamic Open Graph image (`opengraph-image.tsx`), plus work on customer conversations.
