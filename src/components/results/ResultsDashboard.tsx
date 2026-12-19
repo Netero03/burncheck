@@ -22,15 +22,21 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { LeadCaptureForm } from "@/components/results/LeadCaptureForm";
+import { WorkloadLine } from "@/types/workload";
 
 interface ResultsDashboardProps {
+  lines: WorkloadLine[];
   report: WorkloadCostReport;
+  isStale?: boolean;
   onEditInputs: () => void;
   onOpenLeadForm?: () => void;
 }
 
 export function ResultsDashboard({
+  lines,
   report,
+  isStale = false,
   onEditInputs,
   onOpenLeadForm,
 }: ResultsDashboardProps) {
@@ -343,19 +349,8 @@ export function ResultsDashboard({
 
       {/* Placeholder target for Day 4 LeadCaptureForm */}
       <div id="save-report" className="scroll-mt-6">
-        <Card className="border-dashed border-slate-300 bg-slate-50">
-          <CardContent className="p-6 text-center">
-            <h3 className="text-base font-semibold text-slate-900">
-              {report.savingsBand === "low_already_efficient"
-                ? "Price-drop alerts & report link"
-                : "Save & share this report"}
-            </h3>
-            <p className="mt-1 text-sm text-slate-600">
-              Email delivery, persistent Supabase storage, and public shareable URLs with dynamic Open Graph cards are being wired next.
-            </p>
-          </CardContent>
-        </Card>
-      </div>
+  <LeadCaptureForm lines={lines} report={report} isStale={isStale} />
+</div>
     </section>
   );
 }

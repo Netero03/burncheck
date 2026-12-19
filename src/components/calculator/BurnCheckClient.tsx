@@ -9,10 +9,7 @@ import {
   WorkloadEditor,
 } from "@/components/calculator/WorkloadEditor";
 import { ResultsDashboard } from "@/components/results/ResultsDashboard";
-import {
-  WorkloadCostReport,
-  calculateWorkloadReport,
-} from "@/lib/cost-engine";
+import { WorkloadCostReport, calculateWorkloadReport } from "@/lib/cost-engine";
 import { WorkloadLine, WorkloadLineSchema } from "@/types/workload";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -120,11 +117,14 @@ export function BurnCheckClient() {
   const lines = useSyncExternalStore(
     subscribeToWorkloads,
     getClientWorkloadsSnapshot,
-    getServerWorkloadsSnapshot
+    getServerWorkloadsSnapshot,
   );
 
   const [report, setReport] = useState<WorkloadCostReport | null>(null);
   const [isReportStale, setIsReportStale] = useState(false);
+  const [calculatedLines, setCalculatedLines] = useState<WorkloadLine[] | null>(
+    null,
+  );
 
   const scrollToElement = (id: string) => {
     requestAnimationFrame(() => {
@@ -148,6 +148,7 @@ export function BurnCheckClient() {
     setReport(null);
     setIsReportStale(false);
     scrollToElement("workload-editor-section");
+    setCalculatedLines(null);
   };
 
   const handleCalculate = () => {
@@ -155,6 +156,7 @@ export function BurnCheckClient() {
     setReport(computed);
     setIsReportStale(false);
     scrollToElement("results-dashboard");
+    setCalculatedLines(lines);
   };
 
   return (
@@ -183,7 +185,8 @@ export function BurnCheckClient() {
               <AlertTitle>Workload changed since last calculation</AlertTitle>
               <AlertDescription className="mt-1 flex flex-wrap items-center justify-between gap-3">
                 <span>
-                  Your inputs were edited. Recalculate to refresh the numbers below.
+                  Your inputs were edited. Recalculate to refresh the numbers
+                  below.
                 </span>
                 <Button
                   type="button"
@@ -191,7 +194,10 @@ export function BurnCheckClient() {
                   onClick={handleCalculate}
                   className="bg-amber-900 text-white hover:bg-amber-800"
                 >
-                  <RefreshCw className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                  <RefreshCw
+                    className="mr-1.5 h-3.5 w-3.5"
+                    aria-hidden="true"
+                  />
                   Recalculate now
                 </Button>
               </AlertDescription>
@@ -199,7 +205,9 @@ export function BurnCheckClient() {
           )}
 
           <ResultsDashboard
+            lines={calculatedLines ?? lines}
             report={report}
+            isStale={isReportStale}
             onEditInputs={() => scrollToElement("workload-editor-section")}
           />
         </div>
