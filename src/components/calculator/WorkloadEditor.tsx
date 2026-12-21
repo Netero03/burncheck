@@ -35,7 +35,11 @@ const TASK_OPTIONS: { value: TaskType; label: string }[] = [
   { value: "agentic_multistep", label: "Agentic / Multi-step" },
 ];
 
-const QUALITY_OPTIONS: { value: QualityRequirement; label: string; hint: string }[] = [
+const QUALITY_OPTIONS: {
+  value: QualityRequirement;
+  label: string;
+  hint: string;
+}[] = [
   {
     value: "must_stay_frontier",
     label: "Must stay frontier",
@@ -86,10 +90,10 @@ export function WorkloadEditor({
       lines.map((line) => {
         if (line.id !== id) return line;
         const clearedInferred = line.inferredFields.filter(
-          (field) => !(field in patch)
+          (field) => !(field in patch),
         );
         return { ...line, ...patch, inferredFields: clearedInferred };
-      })
+      }),
     );
   };
 
@@ -121,11 +125,15 @@ export function WorkloadEditor({
     <section aria-labelledby="workload-editor-heading" className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 id="workload-editor-heading" className="text-xl font-semibold tracking-tight">
+          <h2
+            id="workload-editor-heading"
+            className="text-xl font-semibold tracking-tight"
+          >
             Your LLM Workloads
           </h2>
           <p className="text-sm text-muted-foreground">
-            Saved automatically in your browser. Add one row per model or endpoint.
+            Saved automatically in your browser. Add one row per model or
+            endpoint.
           </p>
         </div>
         <Button
@@ -143,7 +151,7 @@ export function WorkloadEditor({
       <div className="space-y-4">
         {lines.map((line, index) => {
           const providerModels = MODEL_CATALOG.filter(
-            (m) => m.provider === line.provider
+            (m) => m.provider === line.provider,
           );
 
           return (
@@ -184,7 +192,10 @@ export function WorkloadEditor({
                     onClick={() => removeLine(line.id)}
                     aria-label={`Remove ${line.label}`}
                   >
-                    <Trash2 className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                    <Trash2
+                      className="h-4 w-4 text-muted-foreground"
+                      aria-hidden="true"
+                    />
                   </Button>
                 )}
               </CardHeader>
@@ -204,7 +215,10 @@ export function WorkloadEditor({
                     className={selectClassName}
                     value={line.provider}
                     onChange={(e) =>
-                      handleProviderChange(line.id, e.target.value as ProviderId)
+                      handleProviderChange(
+                        line.id,
+                        e.target.value as ProviderId,
+                      )
                     }
                   >
                     {PROVIDER_OPTIONS.map((p) => (
@@ -254,7 +268,9 @@ export function WorkloadEditor({
                     className={selectClassName}
                     value={line.taskType}
                     onChange={(e) =>
-                      updateLine(line.id, { taskType: e.target.value as TaskType })
+                      updateLine(line.id, {
+                        taskType: e.target.value as TaskType,
+                      })
                     }
                   >
                     {TASK_OPTIONS.map((t) => (
@@ -280,7 +296,8 @@ export function WorkloadEditor({
                     value={line.qualityRequirement}
                     onChange={(e) =>
                       updateLine(line.id, {
-                        qualityRequirement: e.target.value as QualityRequirement,
+                        qualityRequirement: e.target
+                          .value as QualityRequirement,
                       })
                     }
                   >
@@ -309,7 +326,10 @@ export function WorkloadEditor({
                     value={line.requestsPerMonth}
                     onChange={(e) =>
                       updateLine(line.id, {
-                        requestsPerMonth: Math.max(1, Number(e.target.value) || 1),
+                        requestsPerMonth: Math.max(
+                          1,
+                          Number(e.target.value) || 1,
+                        ),
                       })
                     }
                   />
@@ -332,7 +352,10 @@ export function WorkloadEditor({
                     value={line.avgInputTokens}
                     onChange={(e) =>
                       updateLine(line.id, {
-                        avgInputTokens: Math.max(1, Number(e.target.value) || 1),
+                        avgInputTokens: Math.max(
+                          1,
+                          Number(e.target.value) || 1,
+                        ),
                       })
                     }
                   />
@@ -355,7 +378,10 @@ export function WorkloadEditor({
                     value={line.avgOutputTokens}
                     onChange={(e) =>
                       updateLine(line.id, {
-                        avgOutputTokens: Math.max(1, Number(e.target.value) || 1),
+                        avgOutputTokens: Math.max(
+                          1,
+                          Number(e.target.value) || 1,
+                        ),
                       })
                     }
                   />
@@ -364,7 +390,12 @@ export function WorkloadEditor({
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
                     <Label htmlFor={`prefix-${line.id}`}>
-                      Cached Prefix %
+                      Cached Prefix %{" "}
+                      {isInferred(line, "repeatedPrefixShare") && (
+                        <span className="text-xs font-normal text-amber-700">
+                          (inferred)
+                        </span>
+                      )}
                     </Label>
                     <Input
                       id={`prefix-${line.id}`}
@@ -375,15 +406,22 @@ export function WorkloadEditor({
                       onChange={(e) =>
                         updateLine(line.id, {
                           repeatedPrefixShare:
-                            Math.min(100, Math.max(0, Number(e.target.value) || 0)) /
-                            100,
+                            Math.min(
+                              100,
+                              Math.max(0, Number(e.target.value) || 0),
+                            ) / 100,
                         })
                       }
                     />
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor={`batch-${line.id}`}>
-                      24h Async %
+                      24h Async %{" "}
+                      {isInferred(line, "batchEligibleShare") && (
+                        <span className="text-xs font-normal text-amber-700">
+                          (inferred)
+                        </span>
+                      )}
                     </Label>
                     <Input
                       id={`batch-${line.id}`}
@@ -394,8 +432,10 @@ export function WorkloadEditor({
                       onChange={(e) =>
                         updateLine(line.id, {
                           batchEligibleShare:
-                            Math.min(100, Math.max(0, Number(e.target.value) || 0)) /
-                            100,
+                            Math.min(
+                              100,
+                              Math.max(0, Number(e.target.value) || 0),
+                            ) / 100,
                         })
                       }
                     />
