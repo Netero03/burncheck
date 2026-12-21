@@ -169,7 +169,9 @@ export function BurnCheckClient() {
     scrollToElement("results-dashboard");
     setCalculatedLines(lines);
     setAnnouncement(
-      `Calculation complete. Potential monthly savings: ${formatUsd(computed.totalMonthlySavings)}.`,
+      computed.totalMonthlySavings < 0
+        ? `Calculation complete. Meeting the selected quality requirements increases estimated monthly cost by ${formatUsd(Math.abs(computed.totalMonthlySavings))}.`
+        : `Calculation complete. Potential monthly savings: ${formatUsd(computed.totalMonthlySavings)}.`,
     );
   };
 

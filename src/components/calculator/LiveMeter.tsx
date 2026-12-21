@@ -21,12 +21,16 @@ export function LiveMeter({ report, isStale }: LiveMeterProps) {
   const isHighSavingsOpportunity =
     report !== null && !isStale && meterValue >= HIGH_METER_THRESHOLD;
   const status = !report ? "STANDBY" : isStale ? "STALE" : "READING";
+  const costLabel =
+    report && report.totalMonthlySavings < 0
+      ? "QUALITY TARGET"
+      : "OPTIMIZED";
 
   return (
     <aside
       aria-label={
         report
-          ? `Live monthly meter: current ${formatUsd(report.totalBaselineMonthly)} per month, optimized ${formatUsd(report.totalOptimizedMonthly)} per month`
+          ? `Live monthly meter: current ${formatUsd(report.totalBaselineMonthly)} per month, ${costLabel.toLowerCase()} cost ${formatUsd(report.totalOptimizedMonthly)} per month`
           : "Live monthly meter. No spend estimate yet."
       }
       className={`border border-border bg-card p-5 sm:p-6${isHighSavingsOpportunity ? " monthly-meter-burning" : ""}`}
@@ -86,9 +90,9 @@ export function LiveMeter({ report, isStale }: LiveMeterProps) {
           </div>
           <div>
             <p className="font-mono text-[0.65rem] font-semibold tracking-[0.12em] text-muted-foreground">
-              OPTIMIZED
+              {costLabel}
             </p>
-            <p className="mt-1 font-mono text-sm font-medium tabular-nums text-savings">
+            <p className={`mt-1 font-mono text-sm font-medium tabular-nums ${report.totalMonthlySavings < 0 ? "text-burn" : "text-savings"}`}>
               {formatUsd(report.totalOptimizedMonthly)}
               <span className="ml-0.5 text-[0.65rem] text-muted-foreground">/mo</span>
             </p>

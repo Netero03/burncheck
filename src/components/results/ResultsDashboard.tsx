@@ -22,6 +22,7 @@ import { Badge } from "@/components/ui/badge";
 import { LeadCaptureForm } from "@/components/results/LeadCaptureForm";
 import { AnimatedMoney } from "@/components/results/AnimatedMoney";
 import { WorkloadLine } from "@/types/workload";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 interface ResultsDashboardProps {
   lines: WorkloadLine[];
@@ -51,6 +52,10 @@ export function ResultsDashboard({
       ),
     ),
   );
+  const qualityMismatchLines = report.lines.filter(
+    (line) => line.currentModelMeetsQualityRequirement === false,
+  );
+  const hasNetCostIncrease = report.totalMonthlySavings < 0;
 
   const handleCtaClick = () => {
     if (onOpenLeadForm) {
@@ -85,6 +90,19 @@ export function ResultsDashboard({
         </Button>
       </div>
 
+      {qualityMismatchLines.length > 0 && (
+        <Alert className="border-burn/40 bg-muted text-foreground">
+          <AlertTitle>Some current models miss your quality requirement</AlertTitle>
+          <AlertDescription>
+            {qualityMismatchLines
+              .map((line) => line.label)
+              .join(", ")}{" "}
+            will use the cheapest model that meets the selected tier. That model
+            change can increase the estimate before other savings are applied.
+          </AlertDescription>
+        </Alert>
+      )}
+
       <div className="overflow-hidden border border-border bg-card">
         <div className="grid divide-y divide-border md:grid-cols-3 md:divide-x md:divide-y-0">
           <div className="p-5 sm:p-6">
@@ -95,19 +113,25 @@ export function ResultsDashboard({
             <p className="mt-2 font-mono text-xs text-muted-foreground">{formatUsd(report.totalBaselineMonthly * 12)}/yr at published list rates</p>
           </div>
           <div className="p-5 sm:p-6">
-            <p className="eyebrow">Optimized monthly</p>
+            <p className="eyebrow">
+              {hasNetCostIncrease ? "Quality-target monthly cost" : "Optimized monthly"}
+            </p>
             <p className="mt-2 font-mono text-3xl font-medium tabular-nums text-foreground">
               {formatUsd(report.totalOptimizedMonthly)}<span className="text-sm text-muted-foreground"> /mo</span>
             </p>
             <p className="mt-2 font-mono text-xs text-muted-foreground">{formatUsd(report.totalOptimizedWithoutMeterlineMonthly)}/mo before Meterline&apos;s 20% discount</p>
           </div>
           <div className="bg-savings/10 p-5 sm:p-6">
-            <p className="eyebrow text-savings">Potential annual savings</p>
-            <p className="mt-2 font-mono text-3xl font-medium tabular-nums text-savings">
-              <AnimatedMoney amount={report.totalAnnualSavings} /><span className="text-sm"> /yr</span>
+            <p className="eyebrow text-savings">
+              {hasNetCostIncrease ? "Net annual cost increase" : "Potential annual savings"}
             </p>
-            <p className="mt-2 font-mono text-xs text-savings">
-              <AnimatedMoney amount={report.totalMonthlySavings} />/mo · {reductionPct.toFixed(1)}% reduction
+            <p className={`mt-2 font-mono text-3xl font-medium tabular-nums ${hasNetCostIncrease ? "text-burn" : "text-savings"}`}>
+              <AnimatedMoney amount={Math.abs(report.totalAnnualSavings)} /><span className="text-sm"> /yr</span>
+            </p>
+            <p className={`mt-2 font-mono text-xs ${hasNetCostIncrease ? "text-burn" : "text-savings"}`}>
+              {formatUsd(Math.abs(report.totalMonthlySavings))}/mo ·{" "}
+              {Math.abs(reductionPct).toFixed(1)}%{" "}
+              {hasNetCostIncrease ? "increase" : "reduction"}
             </p>
           </div>
         </div>
@@ -120,7 +144,9 @@ export function ResultsDashboard({
             <div className="h-full bg-burn" style={{ width: "100%" }} />
           </div>
           <div className="flex items-baseline justify-between gap-3 font-mono text-xs">
-            <span className="text-muted-foreground">OPTIMIZED</span>
+            <span className="text-muted-foreground">
+              {hasNetCostIncrease ? "QUALITY TARGET" : "OPTIMIZED"}
+            </span>
             <span className="tabular-nums">{formatUsd(report.totalOptimizedMonthly)}/mo</span>
           </div>
           <div className="h-1.5 bg-muted" aria-hidden="true">

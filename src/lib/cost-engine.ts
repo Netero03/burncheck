@@ -59,6 +59,7 @@ export interface LineCostResult {
   lineId: string;
   label: string;
   currentModel: ModelSpec;
+  currentModelMeetsQualityRequirement: boolean;
   recommendedModel: ModelSpec;
   routingTargetModel: ModelSpec | null;
   routingShareApplied: number;
@@ -192,13 +193,23 @@ function buildOneSentenceReason(
   current: ModelSpec,
   recommended: ModelSpec,
   line: WorkloadLine,
+  currentMeetsQualityRequirement: boolean,
   breakdown: LeverStepBreakdown,
   routingTarget: ModelSpec | null,
   routingShare: number
 ): string {
   const parts: string[] = [];
 
-  if (recommended.id !== current.id) {
+  if (!currentMeetsQualityRequirement) {
+    const listCostChange = breakdown.afterDowngradeCost - breakdown.baselineCost;
+    const costChangeText =
+      listCostChange >= 0
+        ? `raises list-price spend by ${formatUsd(listCostChange)}/month`
+        : `reduces list-price spend by ${formatUsd(Math.abs(listCostChange))}/month`;
+    parts.push(
+      `your current model is below your selected quality requirement for ${line.taskType.replace(/_/g, " ")}; switching to ${recommended.name} is required and ${costChangeText} before other levers`
+    );
+  } else if (recommended.id !== current.id) {
     parts.push(
       `switching from ${current.name} to ${recommended.name} meets your quality target for ${line.taskType.replace(/_/g, " ")} at lower token cost`
     );
@@ -249,15 +260,23 @@ export function calculateLineCost(line: WorkloadLine): LineCostResult {
     .sort((a, b) => a.listMonthlyCost - b.listMonthlyCost);
 
   const cheapestEligible = rankedEligible[0];
+  const currentModelMeetsQualityRequirement = rankedEligible.some(
+    ({ model }) => model.id === currentModel.id
+  );
 
-  // Step 2: Model downgrade (never force an upgrade if the current model is already cheaper)
-  const shouldDowngrade =
-    cheapestEligible && cheapestEligible.listMonthlyCost < baselineCost - 1e-9;
-  const recommendedModel = shouldDowngrade ? cheapestEligible.model : currentModel;
-  const afterDowngradeCost = shouldDowngrade
+  // A model that misses the selected quality tier must be replaced, even if the
+  // cheapest eligible option costs more than the current model.
+  const shouldSwitchModel =
+    cheapestEligible &&
+    (!currentModelMeetsQualityRequirement ||
+      cheapestEligible.listMonthlyCost < baselineCost - 1e-9);
+  const recommendedModel = shouldSwitchModel
+    ? cheapestEligible.model
+    : currentModel;
+  const afterDowngradeCost = shouldSwitchModel
     ? cheapestEligible.listMonthlyCost
     : baselineCost;
-  const downgradeSavings = Math.max(0, baselineCost - afterDowngradeCost);
+  const downgradeSavings = baselineCost - afterDowngradeCost;
 
   // Step 3 & Step 4: Prompt caching, then Batch pricing — strictly on recommendedModel
   const {
@@ -328,7 +347,7 @@ export function calculateLineCost(line: WorkloadLine): LineCostResult {
       inputPricePer1M: model.inputPricePer1M,
       outputPricePer1M: model.outputPricePer1M,
       listMonthlyCost,
-      savingsVsCurrent: Math.max(0, baselineCost - listMonthlyCost),
+      savingsVsCurrent: baselineCost - listMonthlyCost,
       tradeOffNote: model.tradeOffNote,
       sourceUrl: model.sourceUrl,
       isCurrent: model.id === currentModel.id,
@@ -350,6 +369,7 @@ export function calculateLineCost(line: WorkloadLine): LineCostResult {
     lineId: line.id,
     label: line.label,
     currentModel,
+    currentModelMeetsQualityRequirement,
     recommendedModel,
     routingTargetModel,
     routingShareApplied,
@@ -360,6 +380,7 @@ export function calculateLineCost(line: WorkloadLine): LineCostResult {
       currentModel,
       recommendedModel,
       line,
+      currentModelMeetsQualityRequirement,
       breakdown,
       routingTargetModel,
       routingShareApplied
@@ -396,10 +417,13 @@ export function calculateWorkloadReport(lines: WorkloadLine[]): WorkloadCostRepo
   );
 
   const totalMonthlySavings = totals.baseline - totals.final;
+  const hasQualityRequirementMismatch = lineResults.some(
+    (line) => !line.currentModelMeetsQualityRequirement
+  );
   const savingsBand: SavingsBand =
     totalMonthlySavings > 1000
       ? "high_meterline_cta"
-      : totalMonthlySavings < 50
+      : totalMonthlySavings < 50 && !hasQualityRequirementMismatch
         ? "low_already_efficient"
         : "moderate";
 

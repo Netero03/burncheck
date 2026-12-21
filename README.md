@@ -1,36 +1,80 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BurnCheck by Meterline
 
-## Getting Started
+BurnCheck estimates LLM API spend and compares deterministic cost-saving options across six providers. It is for engineers and founders who need to understand whether model changes, prompt caching, batch processing, routing, or committed capacity could reduce a real workload's bill.
 
-First, run the development server:
+## Production deployment status
 
-```bash
+**Deployed URL:** [https://burncheckit.vercel.app/](https://burncheckit.vercel.app/) — the production homepage responded when checked on 2026-12-21.
+
+## Screenshots and demo
+
+Screenshots are in [`public/screenshots/`](./public/screenshots/).
+
+| Screen | Preview |
+| --- | --- |
+| Workload intake | ![BurnCheck workload intake](./public/screenshots/workload-input.png) |
+| Cost results | ![BurnCheck cost results](./public/screenshots/results-overview.png) |
+| Model comparison | ![BurnCheck model comparison](./public/screenshots/model-comparison.png) |
+
+**Demo video:** [Watch the BurnCheck walkthrough](./public/demo.webm). The recording demonstrates manual workload entry, calculation, and model comparison; it does not submit personal data or call the AI intake endpoint.
+
+## Quick start
+
+Requirements: Node.js 20+ and npm.
+
+```powershell
+npm ci
+Copy-Item .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). Without a Gemini key, the manual calculator remains usable; saving reports and AI intake need their respective server integrations configured.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Required for | Notes |
+| --- | --- | --- |
+| `GEMINI_API_KEY` | Plain-English intake | Server-side Google AI Studio key; never expose with a `NEXT_PUBLIC_` prefix. |
+| `DAILY_LLM_SPEND_CAP_USD` | Intake budget configuration | Defaults to $5/day; code enforces a hard maximum of $5/day. |
+| `NEXT_PUBLIC_SUPABASE_URL` | Leads, reports, and production abuse guards | Supabase project URL. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Leads, reports, and production abuse guards | Server-only service-role key. Apply both SQL migrations before use. |
+| `RESEND_API_KEY` | Transactional report email | Resend API key. |
+| `RESEND_FROM_EMAIL` | Transactional report email | Verified sender address. |
+| `NEXT_PUBLIC_APP_URL` | Share links and social metadata | Public site origin, with no trailing slash; use `http://localhost:3000` locally. |
+| `RATE_LIMIT_SALT` | IP hashing | Optional stable salt; otherwise derived from the service-role key or a development fallback. |
 
-## Learn More
+Apply [`supabase/migrations/001_init.sql`](./supabase/migrations/001_init.sql) and [`supabase/migrations/002_reports.sql`](./supabase/migrations/002_reports.sql) to the Supabase project. Do not commit `.env.local` or production credentials.
 
-To learn more about Next.js, take a look at the following resources:
+### Validation
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```powershell
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deploy
 
-## Deploy on Vercel
+1. Import the repository into Vercel (or another Next.js-compatible host).
+2. Configure the production environment variables above and apply the Supabase migrations.
+3. Set `NEXT_PUBLIC_APP_URL` to the final HTTPS origin and redeploy.
+4. Verify AI intake, lead storage, transactional email, a public report URL, and its Open Graph image using production configuration.
+5. Run Lighthouse on the deployed mobile URL and record the actual scores here before submission.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**Production URL:** [https://burncheckit.vercel.app/](https://burncheckit.vercel.app/)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Decisions
+
+1. **Keep the cost engine deterministic.** Prices, tier filters, and savings are code, not LLM output, so the numbers can be inspected and tested.
+2. **Make AI intake optional.** People can use the manual form when Gemini is disabled, rate-limited, or returns invalid data.
+3. **Persist unsaved inputs in local storage.** Visitors can return to their workload without creating an account or sending it to the server.
+4. **Apply savings levers sequentially.** Model choice precedes caching, batch, routing, and the Meterline discount to avoid counting the same dollar twice.
+5. **Keep lead data server-side.** Supabase service-role access stays on the server, public report reads select non-PII fields, and IP limits plus a hard daily AI spend cap bound abuse.
+
+## Product and engineering notes
+
+- The catalog currently includes 18 entries across OpenAI, Anthropic, Google, Mistral, DeepSeek, and Groq-hosted open-weight models.
+- Full model, pricing, prompt, and architecture references are in [`MODEL_TIERS.md`](./MODEL_TIERS.md), [`PRICING_SOURCES.md`](./PRICING_SOURCES.md), [`PROMPTS.md`](./PROMPTS.md), and [`ARCHITECTURE.md`](./ARCHITECTURE.md).
+- The automated test inventory is in [`TESTS.md`](./TESTS.md).
+- Meterline is fictional and used only for the assignment.

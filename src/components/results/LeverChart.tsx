@@ -68,6 +68,7 @@ export function LeverChart({ leverTotals, baselineMonthly }: LeverChartProps) {
       <div className="space-y-3.5" role="list" aria-label="Savings contribution by optimization lever">
         {items.map((item) => {
           const isApplicable = item.amount >= 0.005;
+          const addsCost = item.amount <= -0.005;
           const pctOfBaseline =
             safeBaseline > 0 ? (item.amount / safeBaseline) * 100 : 0;
           const barWidth = isApplicable
@@ -103,6 +104,10 @@ export function LeverChart({ leverTotals, baselineMonthly }: LeverChartProps) {
                       ({pctOfBaseline.toFixed(1)}%)
                     </span>
                   </span>
+                ) : addsCost ? (
+                  <span className="font-mono font-semibold tabular-nums text-burn">
+                    Adds {formatUsd(Math.abs(item.amount))}/mo
+                  </span>
                 ) : (
                   <span className="text-xs font-medium text-muted-foreground">
                     No savings
@@ -113,14 +118,16 @@ export function LeverChart({ leverTotals, baselineMonthly }: LeverChartProps) {
               <div
                 className="h-1.5 w-full overflow-hidden bg-muted"
                 role="progressbar"
-                aria-label={`${item.label} savings`}
-                aria-valuenow={Math.round(pctOfBaseline)}
+                aria-label={`${item.label} ${addsCost ? "cost" : "savings"}`}
+                aria-valuenow={isApplicable ? Math.round(pctOfBaseline) : 0}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuetext={
                   isApplicable
                     ? `${formatUsd(item.amount)} per month, ${pctOfBaseline.toFixed(1)} percent of baseline spend`
-                    : "Not applicable, zero savings"
+                    : addsCost
+                      ? `Adds ${formatUsd(Math.abs(item.amount))} per month`
+                      : "Not applicable, zero savings"
                 }
               >
                 {isApplicable && (
@@ -139,10 +146,10 @@ export function LeverChart({ leverTotals, baselineMonthly }: LeverChartProps) {
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-sm">
         <span className="font-medium text-muted-foreground">
-          Total savings, applied in order
+          {totalSavings < 0 ? "Net additional cost" : "Net savings"}, applied in order
         </span>
-        <span className="font-mono font-bold tabular-nums text-savings">
-          <AnimatedMoney amount={totalSavings} />/mo ({totalPct.toFixed(1)}% of baseline)
+        <span className={`font-mono font-bold tabular-nums ${totalSavings < 0 ? "text-burn" : "text-savings"}`}>
+          {formatUsd(Math.abs(totalSavings))}/mo ({Math.abs(totalPct).toFixed(1)}% of baseline)
         </span>
       </div>
     </div>

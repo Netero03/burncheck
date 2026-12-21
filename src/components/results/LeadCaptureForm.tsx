@@ -49,6 +49,7 @@ export function LeadCaptureForm({
 }: LeadCaptureFormProps) {
   const isHighSavings = report.savingsBand === "high_meterline_cta";
   const isLowSavings = report.savingsBand === "low_already_efficient";
+  const hasNetCostIncrease = report.totalMonthlySavings < 0;
 
   const [email, setEmail] = useState("");
   const [companyName, setCompanyName] = useState("");
@@ -234,12 +235,16 @@ export function LeadCaptureForm({
               ? "Get price-drop alerts for this stack"
               : isHighSavings
                 ? `Save the ${formatUsd(report.totalAnnualSavings)}/yr report and request a call`
+                : hasNetCostIncrease
+                  ? "Save your quality-target estimate"
                 : "Save a shareable report"}
           </CardTitle>
         </div>
         <CardDescription className="text-muted-foreground">
           {isLowSavings
             ? "We’ll email a copy and let you know if prices change for the models in this estimate. Your email and company name stay private."
+            : hasNetCostIncrease
+              ? `We’ll email this estimate. Meeting the selected quality requirements adds ${formatUsd(Math.abs(report.totalMonthlySavings))}/month after the modeled optimization levers.`
             : "We’ll email the report and create a public link. The link does not include your email or company name."}
         </CardDescription>
       </CardHeader>

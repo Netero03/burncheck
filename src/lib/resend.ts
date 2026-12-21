@@ -28,17 +28,24 @@ export async function sendReportEmail(params: {
   const lineCount = params.report.lines.length;
   const isPriceAlert = params.reportType === "price_drop_alert";
   const isHighSavings = params.report.savingsBand === "high_meterline_cta";
+  const hasNetCostIncrease = params.report.totalMonthlySavings < 0;
 
   const subject = isPriceAlert
     ? "Your BurnCheck stack snapshot (+ price-drop alerts)"
-    : `Your BurnCheck report: ${annual}/yr in potential LLM savings`;
+    : hasNetCostIncrease
+      ? "Your BurnCheck report: quality-target estimate"
+      : `Your BurnCheck report: ${annual}/yr in potential LLM savings`;
 
   const headlineText = isPriceAlert
     ? "Your stack is already running efficiently."
+    : hasNetCostIncrease
+      ? `Meeting your selected model quality requirements adds ${formatUsd(Math.abs(params.report.totalAnnualSavings))}/year.`
     : `We found ${annual}/year in potential LLM API savings.`;
 
   const bodyLead = isPriceAlert
     ? `Your current setup runs around ${current}/month with under $50/month in savings left. We saved your snapshot and logged your stack for future price-drop alerts.`
+    : hasNetCostIncrease
+      ? `Based on ${lineCount} workload ${lineCount === 1 ? "line" : "lines"}, honoring the selected quality requirements increases estimated spend by ${formatUsd(Math.abs(params.report.totalMonthlySavings))}/month after modeled savings levers.`
     : `Based on ${lineCount} workload ${lineCount === 1 ? "line" : "lines"}, your spend could drop from ${current}/month to ${optimized}/month — saving ${monthly}/month (${annual}/year) without double-counting.`;
 
   const highSavingsBlockText = isHighSavings
@@ -64,7 +71,12 @@ export async function sendReportEmail(params: {
   const safeLead = escapeHtml(bodyLead);
   const safeCurrent = escapeHtml(current);
   const safeOptimized = escapeHtml(optimized);
-  const safeAnnual = escapeHtml(annual);
+  const safeAnnual = escapeHtml(
+    hasNetCostIncrease
+      ? formatUsd(Math.abs(params.report.totalAnnualSavings))
+      : annual
+  );
+  const annualLabel = hasNetCostIncrease ? "Annual Cost Increase" : "Annual Savings";
 
   const highSavingsHtml = isHighSavings
     ? `<p style="margin:20px 0 0;padding:12px 16px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;color:#065f46;font-size:14px;"><strong>Estimated savings with Meterline:</strong> Reply to this email if you&apos;d like a 15-minute review of committed-capacity pricing and routing.</p>`
@@ -82,7 +94,7 @@ export async function sendReportEmail(params: {
         <tr>
           <td style="padding:12px 16px;font-size:12px;color:#475569;">Current / mo<br/><strong style="font-size:17px;color:#0f172a;">${safeCurrent}</strong></td>
           <td style="padding:12px 16px;font-size:12px;color:#475569;">Optimized / mo<br/><strong style="font-size:17px;color:#0f172a;">${safeOptimized}</strong></td>
-          <td style="padding:12px 16px;font-size:12px;color:#065f46;">Annual Savings<br/><strong style="font-size:17px;color:#047857;">${safeAnnual}</strong></td>
+          <td style="padding:12px 16px;font-size:12px;color:#065f46;">${annualLabel}<br/><strong style="font-size:17px;color:#047857;">${safeAnnual}</strong></td>
         </tr>
       </table>
 

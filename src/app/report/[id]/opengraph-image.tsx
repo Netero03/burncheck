@@ -46,9 +46,10 @@ export default async function OpenGraphImage({
   }
 
   const isLow = record.savingsBand === "low_already_efficient";
+  const hasNetCostIncrease = record.totalMonthlySavings < 0;
   const pct =
     record.totalBaselineMonthly > 0
-      ? ((record.totalMonthlySavings / record.totalBaselineMonthly) * 100).toFixed(0)
+      ? (Math.abs(record.totalMonthlySavings / record.totalBaselineMonthly) * 100).toFixed(0)
       : "0";
 
   return new ImageResponse(
@@ -127,7 +128,11 @@ export default async function OpenGraphImage({
               fontWeight: 600,
             }}
           >
-            {isLow ? "Stack Efficiency Audit" : "Potential Annual LLM Savings"}
+            {isLow
+              ? "Stack Efficiency Audit"
+              : hasNetCostIncrease
+                ? "Annual Cost to Meet Quality Requirements"
+                : "Potential Annual LLM Savings"}
           </div>
           <div
             style={{
@@ -140,12 +145,14 @@ export default async function OpenGraphImage({
           >
             {isLow
               ? "Already Efficient"
-              : `${formatUsd(record.totalAnnualSavings)}/yr`}
+              : `${formatUsd(Math.abs(record.totalAnnualSavings))}/yr`}
           </div>
           <div style={{ fontSize: 30, color: "#e2e8f0", marginTop: 16 }}>
             {isLow
               ? `Under $50/mo left to optimize on a ${formatUsd(record.totalBaselineMonthly)}/mo stack`
-              : `${formatUsd(record.totalMonthlySavings)}/mo saved (${pct}% lower bill)`}
+              : hasNetCostIncrease
+                ? `Adds ${formatUsd(Math.abs(record.totalMonthlySavings))}/mo (${pct}% above current spend)`
+                : `${formatUsd(record.totalMonthlySavings)}/mo saved (${pct}% lower bill)`}
           </div>
         </div>
 
@@ -168,7 +175,9 @@ export default async function OpenGraphImage({
               </div>
             </div>
             <div style={{ display: "flex", flexDirection: "column" }}>
-              <div style={{ fontSize: 18, color: "#94a3b8" }}>Optimized / month</div>
+              <div style={{ fontSize: 18, color: "#94a3b8" }}>
+                {hasNetCostIncrease ? "Quality target / month" : "Optimized / month"}
+              </div>
               <div style={{ fontSize: 34, fontWeight: 700, color: "#34d399", marginTop: 4 }}>
                 {formatUsd(record.totalOptimizedMonthly)}
               </div>

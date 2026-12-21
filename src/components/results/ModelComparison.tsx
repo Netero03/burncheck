@@ -52,7 +52,7 @@ export function ModelComparison({ options, lineLabel }: ModelComparisonProps) {
                 </span>
               </th>
               <th scope="col" className="whitespace-nowrap px-3 py-3 text-right font-semibold">
-                Savings vs current
+                Savings / added cost
               </th>
               <th scope="col" className="px-3 py-3 font-semibold">
                 Trade-off
@@ -124,6 +124,10 @@ export function ModelComparison({ options, lineLabel }: ModelComparisonProps) {
                   {option.savingsVsCurrent >= 0.005 ? (
                     <span className="font-semibold text-savings">
                       -{formatUsd(option.savingsVsCurrent)}
+                    </span>
+                  ) : option.savingsVsCurrent <= -0.005 ? (
+                    <span className="font-semibold text-burn">
+                      +{formatUsd(Math.abs(option.savingsVsCurrent))}
                     </span>
                   ) : (
                     <span className="text-muted-foreground">$0</span>

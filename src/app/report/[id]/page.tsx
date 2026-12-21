@@ -16,6 +16,7 @@ import {
   CardDescription,
   CardHeader,
 } from "@/components/ui/card";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export const dynamic = "force-dynamic";
 
@@ -37,17 +38,22 @@ export async function generateMetadata({
   const reportUrl = `${appUrl}/report/${record.id}`;
   const ogImageUrl = `${appUrl}/report/${record.id}/opengraph-image`;
   const isLow = record.savingsBand === "low_already_efficient";
+  const hasNetCostIncrease = record.totalMonthlySavings < 0;
   const pct =
     record.totalBaselineMonthly > 0
-      ? ((record.totalMonthlySavings / record.totalBaselineMonthly) * 100).toFixed(0)
+      ? (Math.abs(record.totalMonthlySavings / record.totalBaselineMonthly) * 100).toFixed(0)
       : "0";
 
   const title = isLow
     ? `Already efficient LLM stack (${formatUsd(record.totalBaselineMonthly)}/mo) — BurnCheck`
-    : `${formatUsd(record.totalAnnualSavings)}/yr potential LLM savings (${pct}% lower) — BurnCheck`;
+    : hasNetCostIncrease
+      ? `Quality-compliant LLM stack costs ${formatUsd(Math.abs(record.totalAnnualSavings))}/yr more — BurnCheck`
+      : `${formatUsd(record.totalAnnualSavings)}/yr potential LLM savings (${pct}% lower) — BurnCheck`;
 
   const description = isLow
     ? `Audited ${record.workloadLineCount} workload ${record.workloadLineCount === 1 ? "line" : "lines"} on BurnCheck. Under $50/month left to optimize. Run a free audit on your own LLM stack.`
+    : hasNetCostIncrease
+      ? `The selected quality requirements increase estimated spend by ${formatUsd(Math.abs(record.totalMonthlySavings))}/month after modeled savings levers.`
     : `Current spend ${formatUsd(record.totalBaselineMonthly)}/mo → optimized ${formatUsd(record.totalOptimizedMonthly)}/mo across ${record.workloadLineCount} workload ${record.workloadLineCount === 1 ? "line" : "lines"}. Deterministic math, zero double-counting.`;
 
   return {
@@ -96,6 +102,10 @@ export default async function PublicReportPage({
       ? (report.totalMonthlySavings / report.totalBaselineMonthly) * 100
       : 0;
   const isLow = report.savingsBand === "low_already_efficient";
+  const hasNetCostIncrease = report.totalMonthlySavings < 0;
+  const qualityMismatchLines = report.lines.filter(
+    (line) => line.currentModelMeetsQualityRequirement === false,
+  );
   const createdDate = new Date(record.createdAt).toLocaleDateString("en-US", {
     year: "numeric",
     month: "short",
@@ -105,7 +115,9 @@ export default async function PublicReportPage({
   const shareText = encodeURIComponent(
     isLow
       ? "I checked our LLM API costs with BurnCheck. Our current setup is already efficient."
-      : `I checked our LLM API costs with BurnCheck and found ${formatUsd(report.totalAnnualSavings)}/yr in estimated savings across ${record.workloadLineCount} workload ${record.workloadLineCount === 1 ? "line" : "lines"}.`
+      : hasNetCostIncrease
+        ? `BurnCheck estimated a ${formatUsd(Math.abs(report.totalAnnualSavings))}/yr cost increase to meet our selected model quality requirements.`
+        : `I checked our LLM API costs with BurnCheck and found ${formatUsd(report.totalAnnualSavings)}/yr in estimated savings across ${record.workloadLineCount} workload ${record.workloadLineCount === 1 ? "line" : "lines"}.`
   );
   const shareUrl = encodeURIComponent(`${getAppUrl()}/report/${record.id}`);
 
@@ -149,7 +161,9 @@ export default async function PublicReportPage({
             <h1 className="max-w-3xl font-heading text-4xl font-semibold leading-tight tracking-tight text-foreground sm:text-5xl">
               {isLow
                 ? "LLM Stack Audit: Already Efficient"
-                : `${formatUsd(report.totalAnnualSavings)}/yr in Potential LLM Savings`}
+                : hasNetCostIncrease
+                  ? `Quality-Compliant Stack Costs ${formatUsd(Math.abs(report.totalAnnualSavings))}/yr More`
+                  : `${formatUsd(report.totalAnnualSavings)}/yr in Potential LLM Savings`}
             </h1>
           </div>
 
@@ -163,6 +177,16 @@ export default async function PublicReportPage({
           </a>
         </div>
 
+        {qualityMismatchLines.length > 0 && (
+          <Alert className="border-burn/40 bg-muted text-foreground">
+            <AlertTitle>Some current models miss the selected quality requirement</AlertTitle>
+            <AlertDescription>
+              {qualityMismatchLines.map((line) => line.label).join(", ")}{" "}
+              were replaced with eligible models in this estimate.
+            </AlertDescription>
+          </Alert>
+        )}
+
         <section aria-label="Monthly and annual receipt summary" className="overflow-hidden border border-border bg-card">
           <div className="grid divide-y divide-border md:grid-cols-3 md:divide-x md:divide-y-0">
             <div className="p-5">
@@ -171,14 +195,26 @@ export default async function PublicReportPage({
               <p className="mt-2 font-mono text-xs text-muted-foreground">{formatUsd(report.totalBaselineMonthly * 12)}/yr at list prices</p>
             </div>
             <div className="p-5">
-              <p className="eyebrow">Optimized monthly</p>
+              <p className="eyebrow">
+                {hasNetCostIncrease ? "Quality-target monthly cost" : "Optimized monthly"}
+              </p>
               <p className="mt-2 font-mono text-3xl tabular-nums">{formatUsd(report.totalOptimizedMonthly)}<span className="text-sm text-muted-foreground"> /mo</span></p>
               <p className="mt-2 font-mono text-xs text-muted-foreground">{formatUsd(report.totalOptimizedWithoutMeterlineMonthly)}/mo before Meterline&apos;s 20% discount</p>
             </div>
             <div className="bg-savings/10 p-5">
-              <p className="eyebrow text-savings">{isLow ? "Already efficient" : "Potential annual savings"}</p>
-              <p className="mt-2 font-mono text-3xl tabular-nums text-savings"><AnimatedMoney amount={report.totalAnnualSavings} /><span className="text-sm"> /yr</span></p>
-              <p className="mt-2 font-mono text-xs text-savings">{formatUsd(report.totalMonthlySavings)}/mo · {reductionPct.toFixed(1)}% reduction</p>
+              <p className="eyebrow text-savings">
+                {isLow
+                  ? "Already efficient"
+                  : hasNetCostIncrease
+                    ? "Net annual cost increase"
+                    : "Potential annual savings"}
+              </p>
+              <p className={`mt-2 font-mono text-3xl tabular-nums ${hasNetCostIncrease ? "text-burn" : "text-savings"}`}><AnimatedMoney amount={Math.abs(report.totalAnnualSavings)} /><span className="text-sm"> /yr</span></p>
+              <p className={`mt-2 font-mono text-xs ${hasNetCostIncrease ? "text-burn" : "text-savings"}`}>
+                {formatUsd(Math.abs(report.totalMonthlySavings))}/mo ·{" "}
+                {Math.abs(reductionPct).toFixed(1)}%{" "}
+                {hasNetCostIncrease ? "increase" : "reduction"}
+              </p>
             </div>
           </div>
           <div className="space-y-2 border-t border-border px-5 py-4">

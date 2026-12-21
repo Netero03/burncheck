@@ -53,6 +53,36 @@ describe("cost-engine", () => {
     expect(mid.breakdown.afterDowngradeCost).toBeCloseTo(68.5, 4);
   });
 
+  it("recommends a quality-eligible model when the current model misses the requirement", () => {
+    const result = calculateLineCost(
+      makeLine({
+        modelId: "gpt-6-luna",
+        taskType: "chat",
+        qualityRequirement: "must_stay_frontier",
+        repeatedPrefixShare: 0,
+      })
+    );
+
+    expect(result.recommendedModel.tiersByTask.chat).toBe(1);
+    expect(result.currentModelMeetsQualityRequirement).toBe(false);
+    expect(result.breakdown.afterDowngradeCost).toBeGreaterThan(
+      result.breakdown.baselineCost
+    );
+    expect(result.breakdown.downgradeSavings).toBeLessThan(0);
+    expect(result.reason).toContain("below your selected quality requirement");
+
+    const report = calculateWorkloadReport([
+      makeLine({
+        modelId: "gpt-6-luna",
+        taskType: "chat",
+        qualityRequirement: "must_stay_frontier",
+        repeatedPrefixShare: 0,
+      }),
+    ]);
+    expect(report.totalMonthlySavings).toBeLessThan(0);
+    expect(report.savingsBand).toBe("moderate");
+  });
+
   it("3. restricts Prompt Guard 86M classifier strictly to classification_extraction", () => {
     const chatResult = calculateLineCost(
       makeLine({ taskType: "chat", qualityRequirement: "cheapest_that_works" })

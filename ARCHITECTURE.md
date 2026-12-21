@@ -61,7 +61,7 @@ flowchart TB
 - **Google Gemini (`gemini-3.5-flash-lite` via `@google/genai`):** Fast, structured-schema extraction available on Google AI Studio's free tier, keeping parsing cheap and predictable.
 - **Supabase Postgres:** Supports atomic PL/pgSQL RPC functions (`reserve_llm_budget`, `reconcile_llm_budget`, `check_ip_rate_limit`) that stop concurrent requests from racing past the `$5/day` ceiling, plus Row Level Security blocking direct browser access to lead emails.
 - **Resend:** Simple Node.js SDK supporting HTML + plain-text transactional emails on a free tier suitable for launch demos.
-- **Vitest:** Fast ESM/TypeScript test runner executing all 13 deterministic unit tests in under a second with zero API keys required.
+- **Vitest:** Fast ESM/TypeScript test runner executing all 14 deterministic unit tests in under a second with zero API keys required.
 
 ## 4. How LLM Cost and Latency Are Bounded
 
