@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { AlertTriangle, CheckCircle2, Loader2, Sparkles } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Loader2 } from "lucide-react";
 import { WorkloadLine } from "@/types/workload";
 import {
   MAX_INTAKE_DESCRIPTION_LENGTH,
@@ -13,7 +13,6 @@ import {
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
@@ -25,9 +24,14 @@ const EXAMPLE_PROMPTS = [
 interface IntakeBoxProps {
   onParsed: (lines: WorkloadLine[], notes?: string) => void;
   onJumpToManual?: () => void;
+  onStatusMessage: (message: string) => void;
 }
 
-export function IntakeBox({ onParsed, onJumpToManual }: IntakeBoxProps) {
+export function IntakeBox({
+  onParsed,
+  onJumpToManual,
+  onStatusMessage,
+}: IntakeBoxProps) {
   const [description, setDescription] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -50,6 +54,7 @@ export function IntakeBox({ onParsed, onJumpToManual }: IntakeBoxProps) {
     setIsLoading(true);
     setErrorMessage(null);
     setSuccessInfo(null);
+    onStatusMessage("Parsing workload description.");
 
     try {
       const res = await fetch("/api/intake", {
@@ -63,8 +68,9 @@ export function IntakeBox({ onParsed, onJumpToManual }: IntakeBoxProps) {
       if (!res.ok || !data?.ok || !Array.isArray(data.lines)) {
         setErrorMessage(
           data?.message ||
-            "AI parsing is unavailable right now. Please enter your workload manually below."
+            "The parser is unavailable. Enter your workload in the form below."
         );
+        onStatusMessage("Parsing failed. Enter workload details below.");
         return;
       }
 
@@ -79,27 +85,30 @@ export function IntakeBox({ onParsed, onJumpToManual }: IntakeBoxProps) {
         inferredCount,
         notes: typeof data.notes === "string" ? data.notes : undefined,
       });
+      onStatusMessage(
+        `Found ${parsedLines.length} workload ${parsedLines.length === 1 ? "line" : "lines"}. Check values marked auto before calculating.`,
+      );
       onParsed(parsedLines, data.notes);
     } catch {
       setErrorMessage(
-        "Network error while reaching the parser. Please fill out the manual form below."
+        "Network error while contacting the parser. Enter your workload in the form below."
       );
+      onStatusMessage("Parser network error. Enter workload details below.");
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <Card className="border-primary/20 bg-card">
+    <Card className="rounded-sm border-border bg-card shadow-none">
       <CardHeader className="pb-3">
         <div className="flex items-center gap-2">
-          <Sparkles className="h-5 w-5 text-primary" aria-hidden="true" />
-          <CardTitle className="text-lg">
-            Describe your workload in plain English
-          </CardTitle>
+          <h2 className="font-heading text-xl font-semibold">
+            1. Describe your workflow
+          </h2>
         </div>
         <CardDescription>
-          Optional shortcut: we&apos;ll extract structured rows for you to review and edit before calculating costs. All math is 100% deterministic.
+          Describe your endpoints or traffic in plain English. Double-check the extracted numbers before running the estimate.
         </CardDescription>
       </CardHeader>
 
@@ -109,25 +118,27 @@ export function IntakeBox({ onParsed, onJumpToManual }: IntakeBoxProps) {
             <label htmlFor="plain-english-intake" className="sr-only">
               Describe your LLM workload in plain English
             </label>
-            <textarea
-              id="plain-english-intake"
-              rows={3}
-              value={description}
-              maxLength={MAX_INTAKE_DESCRIPTION_LENGTH}
-              onChange={(e) => setDescription(e.target.value)}
-              onKeyDown={(e) => {
-                if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-                  void handleSubmit();
-                }
-              }}
-              aria-describedby="intake-char-count"
-              placeholder='Example: "We run a support bot on GPT-4-class models, about 40k chats a month, long system prompt, and a nightly job that tags 200k tickets."'
-              className="flex w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            />
+            <div className="border border-input bg-background">
+              <textarea
+                id="plain-english-intake"
+                rows={3}
+                value={description}
+                maxLength={MAX_INTAKE_DESCRIPTION_LENGTH}
+                onChange={(e) => setDescription(e.target.value)}
+                onKeyDown={(e) => {
+                  if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+                    void handleSubmit();
+                  }
+                }}
+                aria-describedby="intake-char-count"
+                placeholder='Example: "A support bot handles 40k chats/month, and a nightly job tags 200k tickets."'
+                className="flex w-full resize-y bg-transparent px-3 py-3 text-sm leading-relaxed placeholder:text-muted-foreground focus-visible:outline-none"
+              />
+            </div>
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
               <span>
-                Tip: press <kbd className="rounded border px-1">Ctrl</kbd>+
-                <kbd className="rounded border px-1">Enter</kbd> to parse
+                Tip: press <kbd className="border border-border px-1">Ctrl</kbd>+
+                <kbd className="border border-border px-1">Enter</kbd> to parse
               </span>
               <span id="intake-char-count">
                 {description.length} / {MAX_INTAKE_DESCRIPTION_LENGTH}
@@ -145,7 +156,7 @@ export function IntakeBox({ onParsed, onJumpToManual }: IntakeBoxProps) {
                   setDescription(sample);
                   setErrorMessage(null);
                 }}
-                className="rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground"
+                className="pressable border border-border px-2.5 py-1 text-xs text-muted-foreground hover:border-burn hover:text-foreground"
               >
                 {idx === 0 ? "Support bot + ticket tagger" : "PR reviewer + summary job"}
               </button>
@@ -153,32 +164,38 @@ export function IntakeBox({ onParsed, onJumpToManual }: IntakeBoxProps) {
           </div>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
-            <Button type="submit" disabled={!canSubmit}>
+            <Button
+              type="submit"
+              disabled={!canSubmit}
+              variant={canSubmit ? "default" : "outline"}
+              className={
+                canSubmit
+                  ? ""
+                  : "border-border bg-muted text-muted-foreground disabled:opacity-100"
+              }
+            >
               {isLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
                   Parsing workload...
                 </>
               ) : (
-                <>
-                  <Sparkles className="mr-2 h-4 w-4" aria-hidden="true" />
-                  Fill form from description
-                </>
+                "Fill form from description"
               )}
             </Button>
             {onJumpToManual && (
               <Button type="button" variant="ghost" size="sm" onClick={onJumpToManual}>
-                Skip AI — use manual form
+                Enter details manually
               </Button>
             )}
           </div>
         </form>
 
-        <div aria-live="polite" className="space-y-2">
+        <div className="space-y-2">
           {errorMessage && (
-            <Alert variant="destructive">
+            <Alert role="presentation" variant="destructive">
               <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-              <AlertTitle>Falling back to manual entry</AlertTitle>
+              <AlertTitle>Enter workload details below</AlertTitle>
               <AlertDescription className="mt-1 space-y-2">
                 <p>{errorMessage}</p>
                 {onJumpToManual && (
@@ -197,17 +214,20 @@ export function IntakeBox({ onParsed, onJumpToManual }: IntakeBoxProps) {
           )}
 
           {successInfo && (
-            <Alert className="border-emerald-300 bg-emerald-50 text-emerald-950">
+            <Alert
+              role="presentation"
+              className="border-emerald-300 bg-emerald-50 text-emerald-950"
+            >
               <CheckCircle2 className="h-4 w-4 text-emerald-700" aria-hidden="true" />
               <AlertTitle>
-                Extracted {successInfo.lineCount} workload{" "}
-                {successInfo.lineCount === 1 ? "line" : "lines"} — please review
+                Review {successInfo.lineCount} workload{" "}
+                {successInfo.lineCount === 1 ? "line" : "lines"}
               </AlertTitle>
               <AlertDescription className="mt-1 space-y-1 text-emerald-900">
                 <p>
                   {successInfo.inferredCount > 0
-                    ? `${successInfo.inferredCount} missing values were estimated and labeled "(inferred)" below. Adjust any field before clicking Calculate.`
-                    : "All fields were extracted cleanly. Review them below before clicking Calculate."}
+                    ? `${successInfo.inferredCount} values were estimated and tagged auto. Check them before calculating.`
+                    : "No values needed estimating. Check the fields before calculating."}
                 </p>
                 {successInfo.notes && (
                   <p className="text-xs italic opacity-90">

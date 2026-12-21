@@ -336,9 +336,9 @@ export function calculateLineCost(line: WorkloadLine): LineCostResult {
     }));
 
   const assumptions: string[] = [
-    `Prompt caching assumes ${Math.round(ASSUMED_CACHE_HIT_RATE * 100)}% hit rate for workloads ≥ ${MIN_REQUESTS_FOR_CACHING} req/month.`,
-    "Batch discount applies to post-caching spend on the recommended model.",
-    "Meterline committed-capacity discount is modeled as a flat 20% off post-lever spend.",
+    `Prompt caching assumes ${Math.round(ASSUMED_CACHE_HIT_RATE * 100)}% cache hits for workloads with ${MIN_REQUESTS_FOR_CACHING}+ requests per month.`,
+    "Batch pricing applies to the recommended model after caching.",
+    "Meterline's 20% discount applies to the remaining spend.",
   ];
   if (routingShareApplied > 0 && routingTargetModel) {
     assumptions.push(
@@ -419,11 +419,11 @@ export function calculateWorkloadReport(lines: WorkloadLine[]): WorkloadCostRepo
     },
     savingsBand,
     leverOrderExplanation: [
-      "1. Model Downgrade — moves to the cheapest model meeting your task's quality tier at list price.",
-      "2. Prompt Caching — applies the recommended model's real cache write/read rates (never the old model's).",
-      "3. Batch Pricing — discounts only the 24h-async share of remaining post-cache spend.",
-      "4. Smart Routing — shifts a task-specific share of simple requests to a small model (disabled for strict frontier lines).",
-      "5. Meterline Committed Capacity — applies a flat 20% discount last so savings never double-count.",
+      "1. Model downgrade: use the cheapest model that meets the task's quality requirement.",
+      "2. Prompt caching: apply the recommended model's cache rates.",
+      "3. Batch pricing: discount the eligible 24-hour async traffic that remains.",
+      "4. Routing: send a task-specific share of simple requests to a smaller model. Disabled for frontier-only requirements.",
+      "5. Meterline committed capacity: apply a 20% discount to the remaining spend.",
     ],
   };
 }

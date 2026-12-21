@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, CheckCircle2, ShieldCheck, TrendingDown } from "lucide-react";
+import { ArrowRight, ShieldCheck } from "lucide-react";
 import { LeverChart } from "@/components/results/LeverChart";
 import { ModelComparison } from "@/components/results/ModelComparison";
 import { formatUsd } from "@/lib/cost-engine";
 import { getAppUrl } from "@/lib/report-schema";
 import { getPublicReportById } from "@/lib/reports-repo";
 import { Badge } from "@/components/ui/badge";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { AnimatedMoney } from "@/components/results/AnimatedMoney";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 
 export const dynamic = "force-dynamic";
@@ -103,46 +104,49 @@ export default async function PublicReportPage({
 
   const shareText = encodeURIComponent(
     isLow
-      ? `Just audited our LLM API stack on BurnCheck — turns out we're already running efficiently!`
-      : `Just ran a deterministic LLM API audit on BurnCheck: ${formatUsd(report.totalAnnualSavings)}/yr in potential savings across ${record.workloadLineCount} workload ${record.workloadLineCount === 1 ? "line" : "lines"}.`
+      ? "I checked our LLM API costs with BurnCheck. Our current setup is already efficient."
+      : `I checked our LLM API costs with BurnCheck and found ${formatUsd(report.totalAnnualSavings)}/yr in estimated savings across ${record.workloadLineCount} workload ${record.workloadLineCount === 1 ? "line" : "lines"}.`
   );
   const shareUrl = encodeURIComponent(`${getAppUrl()}/report/${record.id}`);
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50/60 text-slate-950">
-      <header className="border-b border-slate-200 bg-white">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <header className="border-b border-border bg-background/90">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-slate-950 text-sm font-bold text-emerald-400">
+            <span className="inline-flex h-8 w-8 items-center justify-center bg-foreground font-mono text-sm font-bold text-background">
               B
             </span>
-            <span className="text-lg font-bold tracking-tight text-slate-950">
+            <span className="text-lg font-bold tracking-tight text-foreground">
               BurnCheck
             </span>
-            <span className="hidden text-xs font-medium text-slate-600 sm:inline">
+            <span className="hidden text-xs font-medium text-muted-foreground sm:inline">
               by Meterline
             </span>
           </Link>
 
-          <Link
-  href="/"
-  className="inline-flex h-9 items-center justify-center rounded-md bg-primary px-3 text-sm font-medium whitespace-nowrap text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
->
-  Audit your own stack
-  <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden="true" />
-</Link>
+          <div className="flex items-center gap-3">
+            <Link
+              href="/"
+              className="inline-flex h-9 items-center justify-center rounded-sm bg-primary px-3 font-mono text-xs font-medium whitespace-nowrap text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            >
+              Audit your own stack
+              <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden="true" />
+            </Link>
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 px-4 py-8 sm:px-6 sm:py-10">
+      <main className="mx-auto w-full max-w-5xl flex-1 space-y-8 px-4 py-8 sm:px-6 sm:py-10">
         {/* Public metadata header */}
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
-              Public snapshot · Email &amp; company stripped · Generated {createdDate}
-            </div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+          <div className="space-y-3">
+            <p className="eyebrow flex items-center gap-2">
+              <ShieldCheck className="h-3.5 w-3.5 text-savings" aria-hidden="true" />
+              Public snapshot · private details removed · {createdDate}
+            </p>
+            <h1 className="max-w-3xl font-heading text-4xl font-semibold leading-tight tracking-tight text-foreground sm:text-5xl">
               {isLow
                 ? "LLM Stack Audit: Already Efficient"
                 : `${formatUsd(report.totalAnnualSavings)}/yr in Potential LLM Savings`}
@@ -153,71 +157,44 @@ export default async function PublicReportPage({
   href={`https://twitter.com/intent/tweet?text=${shareText}&url=${shareUrl}`}
   target="_blank"
   rel="noopener noreferrer"
-  className="inline-flex h-9 items-center justify-center rounded-md border border-slate-200 bg-white px-3 text-sm font-medium whitespace-nowrap text-slate-900 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
->
-  Share on X
-</a>
+            className="inline-flex h-9 items-center justify-center rounded-sm border border-border bg-card px-3 font-mono text-xs font-medium whitespace-nowrap text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          >
+            Share on X
+          </a>
         </div>
 
-        {/* Headline KPI strip */}
-        <div className="grid gap-4 md:grid-cols-3">
-          <Card className="border-slate-200 bg-white">
-            <CardHeader className="pb-2">
-              <CardDescription className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                Current Monthly Spend
-              </CardDescription>
-              <CardTitle className="text-3xl font-bold tabular-nums text-slate-950">
-                {formatUsd(report.totalBaselineMonthly)}
-                <span className="ml-1 text-base font-medium text-slate-600">/mo</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-xs text-slate-600">
-              {formatUsd(report.totalBaselineMonthly * 12)}/year at list prices
-            </CardContent>
-          </Card>
-
-          <Card className="border-slate-200 bg-white">
-            <CardHeader className="pb-2">
-              <CardDescription className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                Optimized Monthly Spend
-              </CardDescription>
-              <CardTitle className="text-3xl font-bold tabular-nums text-slate-950">
-                {formatUsd(report.totalOptimizedMonthly)}
-                <span className="ml-1 text-base font-medium text-slate-600">/mo</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-xs text-slate-600">
-              {formatUsd(report.totalOptimizedWithoutMeterlineMonthly)}/mo before Meterline&apos;s 20% discount
-            </CardContent>
-          </Card>
-
-          <Card className="border-emerald-300 bg-emerald-50">
-            <CardHeader className="pb-2">
-              <CardDescription className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-emerald-900">
-                {isLow ? (
-                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                ) : (
-                  <TrendingDown className="h-3.5 w-3.5" aria-hidden="true" />
-                )}
-                Annual Savings
-              </CardDescription>
-              <CardTitle className="text-3xl font-bold tabular-nums text-emerald-950">
-                {formatUsd(report.totalAnnualSavings)}
-                <span className="ml-1 text-base font-medium text-emerald-900">/yr</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-xs font-medium text-emerald-900">
-              {formatUsd(report.totalMonthlySavings)}/mo saved ({reductionPct.toFixed(1)}% reduction)
-            </CardContent>
-          </Card>
-        </div>
+        <section aria-label="Monthly and annual receipt summary" className="overflow-hidden border border-border bg-card">
+          <div className="grid divide-y divide-border md:grid-cols-3 md:divide-x md:divide-y-0">
+            <div className="p-5">
+              <p className="eyebrow">Current monthly burn</p>
+              <p className="mt-2 font-mono text-3xl tabular-nums text-burn">{formatUsd(report.totalBaselineMonthly)}<span className="text-sm text-muted-foreground"> /mo</span></p>
+              <p className="mt-2 font-mono text-xs text-muted-foreground">{formatUsd(report.totalBaselineMonthly * 12)}/yr at list prices</p>
+            </div>
+            <div className="p-5">
+              <p className="eyebrow">Optimized monthly</p>
+              <p className="mt-2 font-mono text-3xl tabular-nums">{formatUsd(report.totalOptimizedMonthly)}<span className="text-sm text-muted-foreground"> /mo</span></p>
+              <p className="mt-2 font-mono text-xs text-muted-foreground">{formatUsd(report.totalOptimizedWithoutMeterlineMonthly)}/mo before Meterline&apos;s 20% discount</p>
+            </div>
+            <div className="bg-savings/10 p-5">
+              <p className="eyebrow text-savings">{isLow ? "Already efficient" : "Potential annual savings"}</p>
+              <p className="mt-2 font-mono text-3xl tabular-nums text-savings"><AnimatedMoney amount={report.totalAnnualSavings} /><span className="text-sm"> /yr</span></p>
+              <p className="mt-2 font-mono text-xs text-savings">{formatUsd(report.totalMonthlySavings)}/mo · {reductionPct.toFixed(1)}% reduction</p>
+            </div>
+          </div>
+          <div className="space-y-2 border-t border-border px-5 py-4">
+            <div className="flex justify-between gap-3 font-mono text-xs"><span className="text-muted-foreground">BURN</span><span>{formatUsd(report.totalBaselineMonthly)}/mo</span></div>
+            <div className="h-1.5 bg-muted"><div className="h-full bg-burn" style={{ width: "100%" }} /></div>
+            <div className="flex justify-between gap-3 font-mono text-xs"><span className="text-muted-foreground">OPTIMIZED</span><span>{formatUsd(report.totalOptimizedMonthly)}/mo</span></div>
+            <div className="h-1.5 bg-muted"><div className="h-full bg-savings" style={{ width: `${report.totalBaselineMonthly > 0 ? Math.max(0, Math.min(100, (report.totalOptimizedMonthly / report.totalBaselineMonthly) * 100)) : 0}%` }} /></div>
+          </div>
+        </section>
 
         {/* Lever breakdown */}
-        <Card className="border-slate-200 bg-white">
+        <Card className="rounded-sm border-border bg-card">
           <CardHeader>
-            <CardTitle className="text-lg">Savings Breakdown by Lever</CardTitle>
+            <h2 className="font-heading text-xl">Savings, line by line</h2>
             <CardDescription>
-              Sequential calculation — caching and batch discounts run only on the recommended model.
+              Savings apply in order to what remains. Caching and batch pricing apply to the recommended model.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -229,9 +206,9 @@ export default async function PublicReportPage({
         </Card>
 
         {/* Per-line breakdowns with volumes and top-3 comparison */}
-        <div className="space-y-4">
-          <h2 className="text-lg font-semibold text-slate-950">
-            Audited Workloads ({report.lines.length}{" "}
+        <div className="space-y-0 border-t border-border">
+          <h2 className="py-4 font-heading text-lg font-semibold text-foreground">
+            Workload ledger ({report.lines.length}{" "}
             {report.lines.length === 1 ? "line" : "lines"})
           </h2>
 
@@ -240,20 +217,20 @@ export default async function PublicReportPage({
             const b = line.breakdown;
 
             return (
-              <Card key={line.lineId} className="border-slate-200 bg-white">
-                <CardHeader className="space-y-2 border-b border-slate-100 pb-4">
+              <Card key={line.lineId} className="rounded-none border-x-0 border-b-0 border-t border-border bg-transparent py-0">
+                <CardHeader className="space-y-2 border-b border-border px-0 py-4">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="space-y-1">
-                      <CardTitle className="text-lg">{line.label}</CardTitle>
-                      <p className="text-sm text-slate-700">
+                      <h3 className="font-heading text-lg">{line.label}</h3>
+                      <p className="font-mono text-xs text-muted-foreground">
                         {line.currentModel.name} ({formatUsd(b.baselineCost)}/mo) &rarr;{" "}
-                        <strong className="text-emerald-900">
+                        <strong className="text-savings">
                           {line.recommendedModel.name}
                         </strong>{" "}
                         ({formatUsd(b.finalCost)}/mo)
                       </p>
                       {rawLine && (
-                        <p className="text-xs text-slate-600 tabular-nums">
+                        <p className="font-mono text-[10px] text-muted-foreground tabular-nums">
                           {rawLine.requestsPerMonth.toLocaleString("en-US")} req/mo ·{" "}
                           {rawLine.avgInputTokens.toLocaleString("en-US")} in /{" "}
                           {rawLine.avgOutputTokens.toLocaleString("en-US")} out tokens ·{" "}
@@ -261,13 +238,13 @@ export default async function PublicReportPage({
                         </p>
                       )}
                     </div>
-                    <Badge className="bg-emerald-100 text-emerald-900 hover:bg-emerald-100">
+                    <Badge className="rounded-sm bg-muted font-mono text-[10px] text-savings hover:bg-muted">
                       Saves {formatUsd(b.totalSavings)}/mo
                     </Badge>
                   </div>
-                  <p className="text-sm text-slate-700">{line.reason}</p>
+                  <p className="text-sm text-muted-foreground">{line.reason}</p>
                 </CardHeader>
-                <CardContent className="pt-4">
+                <CardContent className="px-0 pb-4 pt-4">
                   <ModelComparison
                     options={line.topThreeModels}
                     lineLabel={line.label}
@@ -278,20 +255,19 @@ export default async function PublicReportPage({
           })}
         </div>
 
-        {/* Growth-loop CTA card */}
-        <Card className="border-slate-900 bg-slate-950 text-white">
+        <Card className="rounded-sm border-border bg-muted text-foreground">
           <CardContent className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-1">
-              <h2 className="text-xl font-bold">
-                Wondering how much you&apos;re overpaying on LLM APIs?
+              <h2 className="text-xl font-semibold">
+                Want to estimate your own LLM costs?
               </h2>
-              <p className="text-sm text-slate-300">
-                Describe your workload in plain English and get a free deterministic breakdown across 18 models in under 60 seconds — no signup required.
+              <p className="text-sm text-muted-foreground">
+                Enter your endpoints, traffic, and token sizes to compare costs across 18 models. No signup required.
               </p>
             </div>
             <Link
   href="/"
-  className="inline-flex h-11 shrink-0 items-center justify-center rounded-md bg-emerald-500 px-6 text-sm font-semibold whitespace-nowrap text-slate-950 transition-colors hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+  className="inline-flex h-11 shrink-0 items-center justify-center rounded-sm bg-primary px-6 text-sm font-semibold whitespace-nowrap text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
 >
   Run your free audit
   <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
@@ -300,9 +276,9 @@ export default async function PublicReportPage({
         </Card>
       </main>
 
-      <footer className="mt-10 border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-6 text-center text-xs text-slate-600 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:text-left">
-          <p>Deterministic pricing audit verified Dec 16, 2026.</p>
+      <footer className="mt-10 border-t border-border bg-background">
+        <div className="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-6 text-center text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:text-left">
+          <p>Provider list prices checked Dec 16, 2026. Actual bills vary with prompt sizes and traffic.</p>
           <p>Meterline is a fictional company created for the Credex Round 1 assignment.</p>
         </div>
       </footer>

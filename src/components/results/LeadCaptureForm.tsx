@@ -63,7 +63,7 @@ export function LeadCaptureForm({
   const [copied, setCopied] = useState(false);
 
   const selectClassName =
-    "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
+    "flex h-10 w-full rounded-sm border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -125,35 +125,35 @@ export function LeadCaptureForm({
 
   if (saved) {
     return (
-      <Card className="border-emerald-300 bg-emerald-50/70">
+      <Card className="rounded-sm border-border bg-muted">
         <CardHeader className="pb-3">
-          <div className="flex items-center gap-2 text-emerald-900">
+          <div className="flex items-center gap-2 text-savings">
             <ShieldCheck className="h-5 w-5" aria-hidden="true" />
             <CardTitle className="text-lg">
               {isLowSavings
-                ? "Snapshot saved & price-drop alerts enabled"
+                ? "Snapshot saved. Price alerts are on."
                 : "Report saved & public link ready"}
             </CardTitle>
           </div>
-          <CardDescription className="text-emerald-900/90">
+          <CardDescription className="text-muted-foreground">
             {saved.emailSent
-              ? `We emailed your report link to ${email}. Your email and company name are stripped from the public URL.`
+              ? `We emailed your report link to ${email}. Your email and company name are not included in the public URL.`
               : saved.emailNote ||
-                "Your public shareable link is ready below. Email and company name are stripped."}
+                "Your public report link is ready below. It does not include your email or company name."}
           </CardDescription>
         </CardHeader>
 
         <CardContent className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="saved-share-url" className="text-emerald-950">
-              Public shareable URL (safe to post on X, Slack, or HN)
+            <Label htmlFor="saved-share-url" className="text-foreground">
+              Public report link
             </Label>
             <div className="flex flex-col gap-2 sm:flex-row">
               <Input
                 id="saved-share-url"
                 readOnly
                 value={saved.publicUrl}
-                className="bg-white font-mono text-xs text-slate-900"
+                className="bg-white font-mono text-xs text-foreground"
                 onFocus={(e) => e.currentTarget.select()}
               />
               <div className="flex gap-2">
@@ -166,7 +166,7 @@ export function LeadCaptureForm({
                   {copied ? (
                     <>
                       <Check
-                        className="mr-1.5 h-4 w-4 text-emerald-700"
+                        className="mr-1.5 h-4 w-4 text-savings"
                         aria-hidden="true"
                       />
                       Copied
@@ -190,20 +190,19 @@ export function LeadCaptureForm({
           </div>
 
           {isHighSavings && saved.wantsCall && (
-            <div className="flex items-start gap-3 rounded-lg border border-emerald-300 bg-white p-4">
+            <div className="flex items-start gap-3 border border-border bg-card p-4">
               <Calendar
-                className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700"
+                className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground"
                 aria-hidden="true"
               />
               <div className="space-y-1 text-sm">
-                <p className="font-semibold text-slate-950">
+                <p className="font-semibold text-foreground">
                   Meterline walkthrough requested (
                   {formatUsd(report.totalMonthlySavings)}/mo opportunity)
                 </p>
-                <p className="text-slate-700">
-                  We noted your interest in a 15-minute committed-capacity
-                  review. In production, this links directly to the Meterline
-                  team&apos;s booking calendar.
+                <p className="text-muted-foreground">
+                  You asked for a 15-minute review of committed-capacity pricing.
+                  The Meterline team would follow up to schedule it.
                 </p>
               </div>
             </div>
@@ -212,7 +211,7 @@ export function LeadCaptureForm({
           <button
             type="button"
             onClick={() => setSaved(null)}
-            className="text-xs font-medium text-emerald-900 underline underline-offset-2 hover:text-emerald-950"
+            className="text-xs font-medium text-savings underline underline-offset-2 hover:text-foreground"
           >
             Save another copy or change email
           </button>
@@ -222,26 +221,26 @@ export function LeadCaptureForm({
   }
 
   return (
-    <Card className="border-slate-300 bg-white">
+    <Card className="rounded-sm border-border bg-card">
       <CardHeader className="pb-4">
         <div className="flex items-center gap-2">
           {isLowSavings ? (
-            <Bell className="h-5 w-5 text-slate-700" aria-hidden="true" />
+            <Bell className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
           ) : (
-            <Mail className="h-5 w-5 text-emerald-700" aria-hidden="true" />
+            <Mail className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
           )}
-          <CardTitle className="text-lg text-slate-950">
+          <CardTitle className="text-lg text-foreground">
             {isLowSavings
-              ? "Tell me when prices drop for my stack"
+              ? "Get price-drop alerts for this stack"
               : isHighSavings
-                ? `Save this ${formatUsd(report.totalAnnualSavings)}/yr report & talk to Meterline`
-                : "Save & get a shareable report link"}
+                ? `Save the ${formatUsd(report.totalAnnualSavings)}/yr report and request a call`
+                : "Save a shareable report"}
           </CardTitle>
         </div>
-        <CardDescription className="text-slate-600">
+        <CardDescription className="text-muted-foreground">
           {isLowSavings
-            ? "We'll email your baseline link and flag you if providers drop pricing on the models you use. Email and company name are never shown publicly."
-            : "We'll email your report and generate a public link with a preview card. Your email and company name are stripped from the public URL."}
+            ? "We’ll email a copy and let you know if prices change for the models in this estimate. Your email and company name stay private."
+            : "We’ll email the report and create a public link. The link does not include your email or company name."}
         </CardDescription>
       </CardHeader>
 
@@ -261,7 +260,7 @@ export function LeadCaptureForm({
             />
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 border-y border-border py-5 sm:grid-cols-2">
             <div className="space-y-1.5 sm:col-span-2">
               <Label htmlFor="lead-email">
                 Work email <span className="text-destructive">*</span>
@@ -281,7 +280,7 @@ export function LeadCaptureForm({
             <div className="space-y-1.5">
               <Label htmlFor="lead-company">
                 Company name{" "}
-                <span className="text-xs font-normal text-slate-500">
+                <span                 className="text-xs font-normal text-muted-foreground">
                   (optional)
                 </span>
               </Label>
@@ -299,7 +298,7 @@ export function LeadCaptureForm({
             <div className="space-y-1.5">
               <Label htmlFor="lead-role">
                 Role{" "}
-                <span className="text-xs font-normal text-slate-500">
+                <span                 className="text-xs font-normal text-muted-foreground">
                   (optional)
                 </span>
               </Label>
@@ -317,7 +316,7 @@ export function LeadCaptureForm({
             <div className="space-y-1.5 sm:col-span-2">
               <Label htmlFor="lead-spend-band">
                 Monthly LLM spend band{" "}
-                <span className="text-xs font-normal text-slate-500">
+                <span                 className="text-xs font-normal text-muted-foreground">
                   (optional)
                 </span>
               </Label>
@@ -338,12 +337,12 @@ export function LeadCaptureForm({
           </div>
 
           {isHighSavings && (
-            <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50/70 p-3 text-sm text-emerald-950">
+            <label className="flex cursor-pointer items-start gap-2.5 border border-border bg-muted p-3 text-sm text-foreground">
               <input
                 type="checkbox"
                 checked={wantsCall}
                 onChange={(e) => setWantsCall(e.target.checked)}
-                className="mt-1 h-4 w-4 rounded border-emerald-400 accent-emerald-700"
+                className="mt-1 h-4 w-4 rounded border-border accent-primary"
               />
               <span>
                 <strong>Yes, offer me a 15-min call with Meterline</strong> to
@@ -354,7 +353,7 @@ export function LeadCaptureForm({
           )}
 
           {isStale && (
-            <p className="text-xs font-medium text-amber-800">
+            <p className="text-xs font-medium text-burn">
               You edited a workload above — click &ldquo;Recalculate now&rdquo;
               first so your saved report matches the numbers on screen.
             </p>
@@ -369,8 +368,8 @@ export function LeadCaptureForm({
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-            <p className="text-xs text-slate-600">
-              Public links never expose your email, company, or role.
+            <p className="text-xs text-muted-foreground">
+              Your email, company, and role are not shown on the public link.
             </p>
             <Button type="submit" disabled={isSubmitting || isStale} size="lg">
               {isSubmitting ? (

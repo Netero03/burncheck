@@ -9,7 +9,12 @@ import {
   WorkloadEditor,
 } from "@/components/calculator/WorkloadEditor";
 import { ResultsDashboard } from "@/components/results/ResultsDashboard";
-import { WorkloadCostReport, calculateWorkloadReport } from "@/lib/cost-engine";
+import { LiveMeter } from "@/components/calculator/LiveMeter";
+import {
+  WorkloadCostReport,
+  calculateWorkloadReport,
+  formatUsd,
+} from "@/lib/cost-engine";
 import { WorkloadLine, WorkloadLineSchema } from "@/types/workload";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -125,11 +130,14 @@ export function BurnCheckClient() {
   const [calculatedLines, setCalculatedLines] = useState<WorkloadLine[] | null>(
     null,
   );
+  const [announcement, setAnnouncement] = useState("");
 
   const scrollToElement = (id: string) => {
     requestAnimationFrame(() => {
       document.getElementById(id)?.scrollIntoView({
-        behavior: "smooth",
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "auto"
+          : "smooth",
         block: "start",
       });
     });
@@ -139,6 +147,9 @@ export function BurnCheckClient() {
     saveWorkloads(nextLines);
     if (report) {
       setIsReportStale(true);
+      setAnnouncement(
+        "Workload changed since the last calculation. Recalculate to refresh the results.",
+      );
     }
   };
 
@@ -157,13 +168,33 @@ export function BurnCheckClient() {
     setIsReportStale(false);
     scrollToElement("results-dashboard");
     setCalculatedLines(lines);
+    setAnnouncement(
+      `Calculation complete. Potential monthly savings: ${formatUsd(computed.totalMonthlySavings)}.`,
+    );
   };
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-12">
+      <section className="grid gap-8 border-b border-border pb-10 md:grid-cols-[minmax(0,1.35fr)_minmax(250px,0.65fr)] md:items-end md:gap-12 md:pb-14">
+        <div className="space-y-5">
+          <h1 className="animate-[row-enter_420ms_ease_80ms_both] max-w-3xl font-heading text-5xl font-semibold leading-[0.98] tracking-[-0.055em] sm:text-6xl lg:text-7xl">
+            Know what your AI workload{" "}
+            <span className="burning-title">is burning.</span>
+          </h1>
+          <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+            Add your endpoints, traffic, and token sizes to compare current costs with lower-cost options.
+          </p>
+        </div>
+
+        <LiveMeter report={report} isStale={isReportStale} />
+      </section>
+
+      <p className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</p>
+
       <IntakeBox
         onParsed={handleParsedFromIntake}
         onJumpToManual={() => scrollToElement("workload-editor-section")}
+        onStatusMessage={setAnnouncement}
       />
 
       <div id="workload-editor-section" className="scroll-mt-6">
@@ -177,9 +208,12 @@ export function BurnCheckClient() {
       {report && (
         <div className="space-y-4">
           {isReportStale && (
-            <Alert className="border-amber-300 bg-amber-50 text-amber-950">
+            <Alert
+              role="presentation"
+              className="border-burn/40 bg-muted text-foreground"
+            >
               <AlertCircle
-                className="h-4 w-4 text-amber-700"
+                className="h-4 w-4 text-burn"
                 aria-hidden="true"
               />
               <AlertTitle>Workload changed since last calculation</AlertTitle>
@@ -192,7 +226,7 @@ export function BurnCheckClient() {
                   type="button"
                   size="sm"
                   onClick={handleCalculate}
-                  className="bg-amber-900 text-white hover:bg-amber-800"
+                  className="bg-primary text-primary-foreground hover:bg-primary/90"
                 >
                   <RefreshCw
                     className="mr-1.5 h-3.5 w-3.5"

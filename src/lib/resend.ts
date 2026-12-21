@@ -67,7 +67,7 @@ export async function sendReportEmail(params: {
   const safeAnnual = escapeHtml(annual);
 
   const highSavingsHtml = isHighSavings
-    ? `<p style="margin:20px 0 0;padding:12px 16px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;color:#065f46;font-size:14px;"><strong>High-impact workload detected:</strong> Reply directly to this email if you&apos;d like a 15-minute walkthrough with Meterline on committed-use capacity and automatic routing.</p>`
+    ? `<p style="margin:20px 0 0;padding:12px 16px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;color:#065f46;font-size:14px;"><strong>Estimated savings with Meterline:</strong> Reply to this email if you&apos;d like a 15-minute review of committed-capacity pricing and routing.</p>`
     : "";
 
   const html = `<!DOCTYPE html>

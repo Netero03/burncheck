@@ -39,7 +39,7 @@ export const MODEL_CATALOG: ModelSpec[] = [
       rag_qa: 1,
       agentic_multistep: 1,
     },
-    tradeOffNote: "Maximum frontier reasoning & multi-step reliability, but highest output token cost.",
+    tradeOffNote: "Best for frontier reasoning and multi-step tasks; highest output-token cost.",
     sourceUrl: "https://openai.com/api/pricing/",
   },
   {
@@ -61,7 +61,7 @@ export const MODEL_CATALOG: ModelSpec[] = [
       rag_qa: 2,
       agentic_multistep: 2,
     },
-    tradeOffNote: "4x cheaper than Astra with strong coding and agentic tool accuracy; slight drop on hardest edge-case reasoning.",
+    tradeOffNote: "About 4x cheaper than Astra; strong at coding and tool use, weaker on difficult reasoning.",
     sourceUrl: "https://openai.com/api/pricing/",
   },
   {
@@ -83,7 +83,7 @@ export const MODEL_CATALOG: ModelSpec[] = [
       rag_qa: 3,
       agentic_multistep: 3,
     },
-    tradeOffNote: "80x cheaper than Astra for high-volume extraction and simple chat; not suited for multi-hop reasoning.",
+    tradeOffNote: "About 80x cheaper than Astra for extraction and simple chat; not suited to multi-step reasoning.",
     sourceUrl: "https://openai.com/api/pricing/",
   },
 
@@ -107,7 +107,7 @@ export const MODEL_CATALOG: ModelSpec[] = [
       rag_qa: 1,
       agentic_multistep: 1,
     },
-    tradeOffNote: "Top-tier agentic coding and nuanced synthesis at half the list price of GPT-6.3 Astra.",
+    tradeOffNote: "Strong at coding and synthesis, at half Astra's list price.",
     sourceUrl: "https://platform.claude.com/docs/en/about-claude/pricing",
   },
   {
@@ -129,7 +129,7 @@ export const MODEL_CATALOG: ModelSpec[] = [
       rag_qa: 2,
       agentic_multistep: 2,
     },
-    tradeOffNote: "Balanced intelligence and speed for production RAG and code generation; 25% cache write surcharge requires >=2 prefix reuses.",
+    tradeOffNote: "Good fit for RAG and code generation. Cache writes cost 25% more; reuse prefixes at least twice.",
     sourceUrl: "https://platform.claude.com/docs/en/about-claude/pricing",
   },
   {
@@ -151,7 +151,7 @@ export const MODEL_CATALOG: ModelSpec[] = [
       rag_qa: 3,
       agentic_multistep: 3,
     },
-    tradeOffNote: "Ultra-fast classification and extraction ($0.01/1M cached reads); pricing jumps 5x above 100k context.",
+    tradeOffNote: "Fast classification and extraction. Cached reads cost $0.01/1M; context over 100k costs 5x more.",
     sourceUrl: "https://platform.claude.com/docs/en/about-claude/pricing",
   },
 
@@ -175,7 +175,7 @@ export const MODEL_CATALOG: ModelSpec[] = [
       rag_qa: 1,
       agentic_multistep: 1,
     },
-    tradeOffNote: "1M context frontier reasoning and multimodal synthesis; higher latency than Hydrogen.",
+    tradeOffNote: "Supports 1M context and multimodal input; higher latency than Hydrogen.",
     sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing",
   },
   {
@@ -197,7 +197,7 @@ export const MODEL_CATALOG: ModelSpec[] = [
       rag_qa: 2,
       agentic_multistep: 2,
     },
-    tradeOffNote: "25% cheaper than Sol/Sonnet 5.5 with 1M context window and implicit caching.",
+    tradeOffNote: "1M context and implicit caching, at a lower price than Sol and Sonnet 5.5.",
     sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing",
   },
   {
@@ -219,7 +219,7 @@ export const MODEL_CATALOG: ModelSpec[] = [
       rag_qa: 3,
       agentic_multistep: 3,
     },
-    tradeOffNote: "High-throughput 1M context Flash model; output tokens cost more than GPT-6 Luna or Haiku 5.5.",
+    tradeOffNote: "High throughput with 1M context. Output tokens cost more than GPT-6 Luna or Haiku 5.5.",
     sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing",
   },
 
@@ -243,7 +243,7 @@ export const MODEL_CATALOG: ModelSpec[] = [
       rag_qa: 2,
       agentic_multistep: 2,
     },
-    tradeOffNote: "Strong EU-sovereign mid-tier flagship; lacks native batch or cache read discounts.",
+    tradeOffNote: "EU-hosted mid-tier model; no native batch or cache-read discounts.",
     sourceUrl: "https://mistral.ai/pricing/",
   },
   {
@@ -265,7 +265,7 @@ export const MODEL_CATALOG: ModelSpec[] = [
       rag_qa: 3,
       agentic_multistep: 3,
     },
-    tradeOffNote: "Hybrid instruct/reasoning small model at $0.15/$0.60 without needing batch windows.",
+    tradeOffNote: "Small hybrid instruct/reasoning model at $0.15/$0.60 per 1M tokens; no batch window needed.",
     sourceUrl: "https://mistral.ai/pricing/",
   },
   {
@@ -287,7 +287,7 @@ export const MODEL_CATALOG: ModelSpec[] = [
       rag_qa: 3,
       agentic_multistep: 3,
     },
-    tradeOffNote: "Symmetric $0.10/$0.10 pricing makes output-heavy summaries unusually cheap; limited world knowledge.",
+    tradeOffNote: "Input and output both cost $0.10/1M tokens; limited world knowledge.",
     sourceUrl: "https://mistral.ai/pricing/",
   },
 
@@ -311,7 +311,7 @@ export const MODEL_CATALOG: ModelSpec[] = [
       rag_qa: 2,
       agentic_multistep: 2,
     },
-    tradeOffNote: "High reasoning & coding value with 96% cache-hit discount; subject to China-based endpoint data residency.",
+    tradeOffNote: "Strong at reasoning and coding with a 96% cache-hit discount; endpoint may have China data-residency requirements.",
     sourceUrl: "https://api-docs.deepseek.com/quick_start/pricing/",
   },
   {
@@ -333,7 +333,7 @@ export const MODEL_CATALOG: ModelSpec[] = [
       rag_qa: 3,
       agentic_multistep: 3,
     },
-    tradeOffNote: "Supports toggleable thinking mode and $0.006/1M cache hits; peak UTC hours cost 2x off-peak.",
+    tradeOffNote: "Thinking mode is optional. Cache hits cost $0.006/1M; peak UTC hours cost twice as much.",
     sourceUrl: "https://api-docs.deepseek.com/quick_start/pricing/",
   },
   {
@@ -355,7 +355,7 @@ export const MODEL_CATALOG: ModelSpec[] = [
       rag_qa: 3,
       agentic_multistep: 3,
     },
-    tradeOffNote: "Lowest cost per token when batch jobs run outside 01:00–04:00 and 06:00–10:00 UTC.",
+    tradeOffNote: "Lowest token cost outside the 01:00–04:00 and 06:00–10:00 UTC peak windows.",
     sourceUrl: "https://api-docs.deepseek.com/quick_start/pricing/",
   },
 
@@ -379,7 +379,7 @@ export const MODEL_CATALOG: ModelSpec[] = [
       rag_qa: 2,
       agentic_multistep: 2,
     },
-    tradeOffNote: "~500 tok/s LPU inference for open-weight 120B reasoning at 6x lower cost than proprietary mid-tier models.",
+    tradeOffNote: "About 500 tokens/s on Groq; open-weight 120B reasoning at lower cost than proprietary mid-tier models.",
     sourceUrl: "https://console.groq.com/docs/models",
   },
   {
@@ -401,7 +401,7 @@ export const MODEL_CATALOG: ModelSpec[] = [
       rag_qa: 3,
       agentic_multistep: 3,
     },
-    tradeOffNote: "~1,000 tok/s ultra-low latency open-weight inference; lower world-knowledge depth than 120B.",
+    tradeOffNote: "About 1,000 tokens/s on Groq; faster, with less world knowledge than the 120B model.",
     sourceUrl: "https://console.groq.com/docs/models",
   },
   {
@@ -423,7 +423,7 @@ export const MODEL_CATALOG: ModelSpec[] = [
       rag_qa: 3,
       agentic_multistep: 3,
     },
-    tradeOffNote: "Specialized 86M classifier ($0.04/1M); only eligible for binary/closed classification tasks.",
+    tradeOffNote: "86M classifier at $0.04/1M tokens; only fits binary or closed-set classification.",
     sourceUrl: "https://console.groq.com/docs/models",
   },
 ];

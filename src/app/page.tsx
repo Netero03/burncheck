@@ -1,61 +1,42 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { BurnCheckClient } from "@/components/calculator/BurnCheckClient";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 export const metadata: Metadata = {
-  title: "BurnCheck by Meterline — Free LLM API Cost Optimizer",
+  title: "BurnCheck by Meterline — LLM API Spend Audit",
   description:
-    "Compare 18 models across 6 providers using deterministic math. Spot missed caching, batch, and routing savings in seconds—no signup required.",
+    "Estimate monthly LLM API costs from your workloads and compare model and usage options.",
 };
 
 export default function HomePage() {
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50/60 text-slate-950">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-slate-950 text-sm font-bold text-emerald-400">
+    <div className="flex min-h-screen flex-col text-foreground">
+      <header className="border-b border-border bg-background/90">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
+          <Link href="/" className="flex items-center gap-3" aria-label="BurnCheck home">
+            <span className="flex h-8 w-8 items-center justify-center bg-foreground font-mono text-sm font-bold text-background">
               B
             </span>
-            <div className="flex items-baseline gap-2">
-              <span className="text-lg font-bold tracking-tight text-slate-950">
-                BurnCheck
-              </span>
-              <span className="text-xs font-medium text-slate-600">
-                by Meterline
-              </span>
-            </div>
-          </div>
-
-          <span className="hidden rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700 sm:inline-flex">
-            18 models · 6 providers · No login
-          </span>
+            <span className="text-sm font-bold tracking-tight">
+              BurnCheck <span className="font-normal text-muted-foreground">/ Meterline</span>
+            </span>
+          </Link>
+          <ThemeToggle />
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
-        <div className="mb-8 space-y-3 text-center sm:mb-10">
-          <p className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-900">
-            Free LLM API Audit Tool
-          </p>
-          <h1 className="mx-auto max-w-2xl text-3xl font-extrabold tracking-tight text-slate-950 sm:text-5xl">
-            Cut your LLM API bill without guessing
-          </h1>
-          <p className="mx-auto max-w-2xl text-base text-slate-600 sm:text-lg">
-            Compare 18 models across 6 providers using deterministic math. Spot missed caching, batch, and routing savings in seconds—no signup required.
-          </p>
-        </div>
-
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
         <BurnCheckClient />
       </main>
 
-      <footer className="mt-12 border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-6 text-center text-xs text-slate-600 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:text-left">
-          <p>
-            Pricing verified Dec 16, 2026 from official OpenAI, Anthropic, Google, Mistral, DeepSeek, and Groq docs.
-          </p>
-          <p>
-            Meterline is a fictional company created for the Credex Round 1 assignment.
-          </p>
+      <footer className="mt-12 border-t border-border">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 py-6 text-xs text-muted-foreground sm:px-6">
+          <div className="flex flex-col gap-1 sm:flex-row sm:justify-between">
+            <p>Provider list prices checked Dec 16, 2026. Actual bills vary with prompt sizes and traffic.</p>
+            <p>18 models across 6 providers. No login required.</p>
+          </div>
+          <p>Meterline is a fictional company created for the Credex Round 1 assignment.</p>
         </div>
       </footer>
     </div>

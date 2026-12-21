@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Plus, Trash2, Sparkles } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { MODEL_CATALOG } from "@/data/models";
 import {
   ProviderId,
@@ -10,7 +10,7 @@ import {
   WorkloadLine,
 } from "@/types/workload";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
@@ -56,6 +56,17 @@ const QUALITY_OPTIONS: {
     hint: "Allows smallest high-efficiency models across the board.",
   },
 ];
+
+function AutoTag() {
+  return (
+    <span
+      className="ml-1 inline-flex rounded-sm bg-muted px-1.5 py-0.5 font-sans text-[10px] font-normal normal-case tracking-normal text-muted-foreground"
+      title="Estimated from the description"
+    >
+      auto
+    </span>
+  );
+}
 
 export function createDefaultLine(index: number): WorkloadLine {
   return {
@@ -119,21 +130,20 @@ export function WorkloadEditor({
     line.inferredFields.includes(field);
 
   const selectClassName =
-    "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
+    "flex h-10 w-full rounded-sm border border-input bg-background px-3 py-2 font-mono text-xs ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
 
   return (
-    <section aria-labelledby="workload-editor-heading" className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <section aria-labelledby="workload-editor-heading" className="workload-ledger space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border pb-4">
         <div>
           <h2
             id="workload-editor-heading"
-            className="text-xl font-semibold tracking-tight"
+            className="font-heading text-2xl font-semibold tracking-tight"
           >
-            Your LLM Workloads
+            2. Review inputs
           </h2>
           <p className="text-sm text-muted-foreground">
-            Saved automatically in your browser. Add one row per model or
-            endpoint.
+            Check each workload and adjust the numbers. Changes are saved in this browser.
           </p>
         </div>
         <Button
@@ -142,9 +152,10 @@ export function WorkloadEditor({
           size="sm"
           onClick={addLine}
           disabled={lines.length >= 10}
+          className="rounded-sm font-mono text-xs"
         >
           <Plus className="mr-1.5 h-4 w-4" aria-hidden="true" />
-          Add Workload Line
+          Add workload
         </Button>
       </div>
 
@@ -155,12 +166,18 @@ export function WorkloadEditor({
           );
 
           return (
-            <Card key={line.id} className="border-border/80">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-                <div className="flex flex-1 items-center gap-2 pr-4">
-                  <CardTitle className="sr-only">
+            <Card key={line.id} className="ledger-row rounded-none border-x-0 border-b-0 border-t border-border bg-transparent shadow-none">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 px-0 pb-3 pt-4">
+                <div className="min-w-0 flex flex-1 flex-wrap items-center gap-2 pr-4">
+                  <h3 className="sr-only">
                     Workload line {index + 1}
-                  </CardTitle>
+                  </h3>
+                  <span
+                    aria-hidden="true"
+                    className="text-xs text-muted-foreground"
+                  >
+                    Workload {index + 1}
+                  </span>
                   <Label htmlFor={`label-${line.id}`} className="sr-only">
                     Workload label
                   </Label>
@@ -170,17 +187,16 @@ export function WorkloadEditor({
                     onChange={(e) =>
                       updateLine(line.id, { label: e.target.value })
                     }
-                    className="max-w-xs font-medium"
+                    className="min-w-0 max-w-xs flex-1 rounded-sm border-transparent bg-transparent font-heading text-base font-semibold shadow-none focus-visible:border-input"
                     placeholder="e.g., Support Chatbot"
                     maxLength={100}
                   />
                   {line.inferredFields.length > 0 && (
                     <Badge
-                      variant="secondary"
-                      className="hidden items-center gap-1 border border-amber-300 bg-amber-50 text-amber-900 sm:inline-flex"
+                      variant="outline"
+                      className="max-w-full rounded-full border-border bg-muted px-2.5 py-1 text-[11px] font-medium text-muted-foreground"
                     >
-                      <Sparkles className="h-3 w-3" aria-hidden="true" />
-                      {line.inferredFields.length} inferred — review
+                      {line.inferredFields.length} fields to review
                     </Badge>
                   )}
                 </div>
@@ -200,14 +216,15 @@ export function WorkloadEditor({
                 )}
               </CardHeader>
 
-              <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <CardContent className="grid gap-x-4 gap-y-5 px-0 sm:grid-cols-2 lg:grid-cols-4">
+                <h4 className="col-span-full border-b border-dashed border-border pb-2 text-sm font-semibold text-foreground">
+                  Model and task
+                </h4>
                 <div className="space-y-1.5">
                   <Label htmlFor={`provider-${line.id}`}>
                     Provider{" "}
                     {isInferred(line, "provider") && (
-                      <span className="text-xs font-normal text-amber-700">
-                        (inferred)
-                      </span>
+                      <AutoTag />
                     )}
                   </Label>
                   <select
@@ -233,9 +250,7 @@ export function WorkloadEditor({
                   <Label htmlFor={`model-${line.id}`}>
                     Current Model{" "}
                     {isInferred(line, "modelId") && (
-                      <span className="text-xs font-normal text-amber-700">
-                        (inferred)
-                      </span>
+                      <AutoTag />
                     )}
                   </Label>
                   <select
@@ -258,9 +273,7 @@ export function WorkloadEditor({
                   <Label htmlFor={`task-${line.id}`}>
                     Task Type{" "}
                     {isInferred(line, "taskType") && (
-                      <span className="text-xs font-normal text-amber-700">
-                        (inferred)
-                      </span>
+                      <AutoTag />
                     )}
                   </Label>
                   <select
@@ -285,9 +298,7 @@ export function WorkloadEditor({
                   <Label htmlFor={`quality-${line.id}`}>
                     Quality Requirement{" "}
                     {isInferred(line, "qualityRequirement") && (
-                      <span className="text-xs font-normal text-amber-700">
-                        (inferred)
-                      </span>
+                      <AutoTag />
                     )}
                   </Label>
                   <select
@@ -309,13 +320,14 @@ export function WorkloadEditor({
                   </select>
                 </div>
 
+                <h4 className="col-span-full border-b border-dashed border-border pb-2 text-sm font-semibold text-foreground">
+                  Monthly traffic
+                </h4>
                 <div className="space-y-1.5">
                   <Label htmlFor={`requests-${line.id}`}>
                     Requests / Month{" "}
                     {isInferred(line, "requestsPerMonth") && (
-                      <span className="text-xs font-normal text-amber-700">
-                        (inferred)
-                      </span>
+                      <AutoTag />
                     )}
                   </Label>
                   <Input
@@ -339,9 +351,7 @@ export function WorkloadEditor({
                   <Label htmlFor={`input-${line.id}`}>
                     Avg Input Tokens{" "}
                     {isInferred(line, "avgInputTokens") && (
-                      <span className="text-xs font-normal text-amber-700">
-                        (inferred)
-                      </span>
+                      <AutoTag />
                     )}
                   </Label>
                   <Input
@@ -365,9 +375,7 @@ export function WorkloadEditor({
                   <Label htmlFor={`output-${line.id}`}>
                     Avg Output Tokens{" "}
                     {isInferred(line, "avgOutputTokens") && (
-                      <span className="text-xs font-normal text-amber-700">
-                        (inferred)
-                      </span>
+                      <AutoTag />
                     )}
                   </Label>
                   <Input
@@ -392,9 +400,7 @@ export function WorkloadEditor({
                     <Label htmlFor={`prefix-${line.id}`}>
                       Cached Prefix %{" "}
                       {isInferred(line, "repeatedPrefixShare") && (
-                        <span className="text-xs font-normal text-amber-700">
-                          (inferred)
-                        </span>
+                        <AutoTag />
                       )}
                     </Label>
                     <Input
@@ -418,9 +424,7 @@ export function WorkloadEditor({
                     <Label htmlFor={`batch-${line.id}`}>
                       24h Async %{" "}
                       {isInferred(line, "batchEligibleShare") && (
-                        <span className="text-xs font-normal text-amber-700">
-                          (inferred)
-                        </span>
+                        <AutoTag />
                       )}
                     </Label>
                     <Input
@@ -448,8 +452,13 @@ export function WorkloadEditor({
       </div>
 
       <div className="flex justify-end">
-        <Button type="button" size="lg" onClick={onCalculate}>
-          Calculate Savings Breakdown
+        <Button
+          type="button"
+          size="lg"
+          onClick={onCalculate}
+          className="pressable h-11 rounded-sm"
+        >
+          Calculate monthly costs
         </Button>
       </div>
     </section>
