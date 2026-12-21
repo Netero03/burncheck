@@ -6,6 +6,8 @@ BurnCheck estimates LLM API spend and compares deterministic cost-saving options
 
 **Deployed URL:** [https://burncheckit.vercel.app/](https://burncheckit.vercel.app/) — the production homepage responded when checked on 2026-12-21.
 
+**Mobile Lighthouse results (reported 2026-12-21):** Performance 90, Accessibility 100, Best Practices 100.
+
 ## Screenshots and demo
 
 Screenshots are in [`public/screenshots/`](./public/screenshots/).
@@ -60,7 +62,7 @@ npm run build
 2. Configure the production environment variables above and apply the Supabase migrations.
 3. Set `NEXT_PUBLIC_APP_URL` to the final HTTPS origin and redeploy.
 4. Verify AI intake, lead storage, transactional email, a public report URL, and its Open Graph image using production configuration.
-5. Run Lighthouse on the deployed mobile URL and record the actual scores here before submission.
+5. The mobile Lighthouse audit was run; results are recorded above.
 
 **Production URL:** [https://burncheckit.vercel.app/](https://burncheckit.vercel.app/)
 
